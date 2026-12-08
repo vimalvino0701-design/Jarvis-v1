@@ -145,7 +145,7 @@ async function runStarterCommand(input){
   try{
    const memories=await retrieveWorkspaceMemories(t);
    if(!memories.length)return 'I could not find any saved memories in this workspace yet.';
-   return 'I found '+memories.length+' saved memory'+(memories.length===1?'':'ies')+' in this workspace:\n'+memories.map((m,i)=>(i+1)+'. '+(m.content||m.title)).join('\n')+'\n\nThese are retrieved from your saved workspace memory, not guessed.';
+   return 'I found '+memories.length+' saved '+(memories.length===1?'memory':'memories')+' in this workspace:\n'+memories.map((m,i)=>(i+1)+'. '+(m.content||m.title)).join('\n')+'\n\nThese are retrieved from your saved workspace memory, not guessed.';
   }catch(err){return 'I could not retrieve workspace memories: '+err.message}
  }
  if(/^(help|commands|what can you do)\b/.test(low))return 'Starter commands:\n• “status” — show task and approval counts\n• “show workspaces” — list active workspaces\n• “add task [title]” or “remind me to [task]” — create a task\n• “remember that [fact]” — save an explicit workspace memory\n\nThis is the basic command engine, not full AI reasoning yet.';
