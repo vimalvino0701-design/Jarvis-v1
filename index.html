@@ -223,7 +223,19 @@ function extractTaskDetails(rawText,isReminder){
   title=title.replace(scheduleMatch[0],' ');
  }
  if(!dueMatch&&!scheduleMatch&&isReminder){
-  const implicitRegex=new RegExp('\\b'+datePattern+'(?:\\s+at\\s+'+timePattern+')?\\s*
+  const implicitRegex=new RegExp('\\b'+datePattern+'(?:\\s+at\\s+'+timePattern+')?\\s*$','i');
+  const implicitMatch=title.match(implicitRegex);
+  if(implicitMatch){
+   result.scheduled_at=parseTaskDateTime(implicitMatch[1],implicitMatch[2],9);
+   if(!result.scheduled_at)result.invalidDate=true;
+   title=title.replace(implicitMatch[0],' ');
+  }
+ }
+ result.title=title.replace(/\s{2,}/g,' ').replace(/[ ,;]+$/,'').trim();
+ return result;
+}
+
+async function runStarterCommand(input){
  const t=input.trim(),low=t.toLowerCase();
  const taskMatch=t.match(/^(remind me to|add task|create task|task)\s+(.+)/i);
  if(taskMatch){
