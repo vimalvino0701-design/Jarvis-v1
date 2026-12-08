@@ -59,12 +59,12 @@ async function loadDeck(){
  const d=data||{};
  const spaces=d.workspaces||[];
  $('workspaceCount').textContent=spaces.length;
- $('taskCount').textContent=d.open_tasks??d.task_count??0;
- $('approvalCount').textContent=d.pending_approvals??d.approval_count??0;
+ $('taskCount').textContent=d.metrics?.open_tasks??d.open_tasks??d.task_count??0;
+ $('approvalCount').textContent=d.metrics?.pending_approvals??d.pending_approvals??d.approval_count??0;
  $('workspaces').innerHTML=spaces.map((w,i)=>'<button class="panel workspace '+(currentWorkspace===w.id?'active':'')+'" data-id="'+safe(w.id)+'"><strong>'+safe(w.name)+'</strong><span>'+safe((w.slug||'workspace').toUpperCase())+' · ACTIVE</span></button>').join('');
  document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase()}));
  const events=d.recent_activity||d.activity||[];
- $('activity').innerHTML=events.length?events.map(e=>'<div class="activity">'+safe(e.description||e.event_type||e.action||'System activity')+' <span class="muted">'+safe(e.created_at?new Date(e.created_at).toLocaleString():'')+'</span></div>').join(''):'<span class="muted">No activity recorded yet.</span>';
+ $('activity').innerHTML=events.length?events.map(e=>'<div class="activity">'+safe(e.summary||e.description||e.event_type||e.action||'System activity')+' <span class="muted">'+safe(e.created_at?new Date(e.created_at).toLocaleString():'')+'</span></div>').join(''):'<span class="muted">No activity recorded yet.</span>';
  $('connection').textContent='● CORE CONNECTED';
 }
 $('signIn').addEventListener('click',async()=>{
