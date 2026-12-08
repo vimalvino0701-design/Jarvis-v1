@@ -16,6 +16,8 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 .columns{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.section-title{font-size:12px;letter-spacing:.16em;color:var(--cyan);margin:0 0 14px}.activity{padding:10px 0;border-bottom:1px solid #173246;color:#c4d8e5;font-size:13px}.activity:last-child{border:0}
 .login{max-width:440px;margin:70px auto}.login input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}button{font:inherit}.action{border:1px solid var(--cyan);background:#0d3042;color:var(--cyan);padding:11px 17px;border-radius:8px;cursor:pointer}.action:hover{background:#12445b}.muted{color:var(--muted);font-size:12px}.hidden{display:none}.error{color:#ff9b9b;font-size:13px;min-height:20px}footer{text-align:center;color:#607d91;font-size:11px;padding:35px 15px;letter-spacing:.1em}
 .chat-panel{margin-top:14px}.chat-log{height:280px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 2px}.bubble{max-width:88%;padding:10px 13px;border:1px solid #17435a;border-radius:10px;background:#071827;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;border-color:#28718a;background:#0c2a3b}.bubble.assistant{align-self:flex-start}.chat-compose{display:flex;gap:9px;margin-top:12px}.chat-compose input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.workspaces{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:430px){header{padding:15px}.grid{gap:8px}.panel{padding:14px}}
+
+.intel-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:14px 0}.intel-list{display:flex;flex-direction:column;gap:8px}.intel-item{padding:10px 12px;border:1px solid #17394d;border-radius:8px;background:#081927}.intel-item strong{display:block;font-size:13px}.intel-item span{font-size:11px;color:var(--muted)}.intel-empty{color:var(--muted);font-size:13px;padding:8px 0}.calendar-link{display:inline-block;margin-top:8px;color:var(--cyan);font-size:13px;text-decoration:none}.calendar-link:hover{text-decoration:underline}@media(max-width:800px){.intel-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -34,6 +36,11 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 <div class="panel"><div class="label">Open tasks</div><div class="metric" id="taskCount">—</div></div>
 <div class="panel"><div class="label">Pending approvals</div><div class="metric" id="approvalCount">—</div></div>
 <div class="panel"><div class="label">System status</div><div class="metric" style="font-size:20px">ONLINE</div></div>
+</div>
+
+<div class="intel-grid">
+ <div class="panel"><h2 class="section-title">DAILY INTELLIGENCE · TASK RADAR</h2><p class="muted" id="intelDate">Synchronizing today's priorities…</p><div id="dailyTasks" class="intel-list"><div class="intel-empty">Loading your task radar…</div></div></div>
+ <div class="panel"><h2 class="section-title">CALENDAR LINK</h2><div class="metric" style="font-size:19px">CHATGPT CONNECTED</div><p class="muted">Google Calendar is connected to ChatGPT. Your standalone JARVIS website still needs its own secure Google OAuth integration before it can read calendar events directly.</p><a class="calendar-link" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Open Google Calendar ↗</a><p class="muted" style="margin-top:12px">No calendar events are being copied or modified by this dashboard yet.</p></div>
 </div>
 <h2 class="section-title">OPERATIONAL WORKSPACES</h2><div class="workspaces" id="workspaces"></div>
 <div class="columns">
@@ -55,7 +62,26 @@ let currentUser=null;
 let activeThreadId=null;
 function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function loadDeck(){
+
+async function loadDailyIntelligence(spaces){
+ const now=new Date();
+ const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()).toISOString();
+ const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).toISOString();
+ $('intelDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ const ids=(spaces||[]).map(w=>w.id);
+ if(!ids.length){$('dailyTasks').innerHTML='<div class="intel-empty">No active workspaces found.</div>';return}
+ const base=()=>supabase.from('tasks').select('id,title,status,priority,due_at,scheduled_at').in('workspace_id',ids).not('status','in','(completed,cancelled)');
+ const [due,scheduled]=await Promise.all([
+  base().gte('due_at',start).lt('due_at',end).order('priority',{ascending:false}).limit(20),
+  base().gte('scheduled_at',start).lt('scheduled_at',end).order('scheduled_at',{ascending:true}).limit(20)
+ ]);
+ if(due.error||scheduled.error){$('dailyTasks').innerHTML='<div class="intel-empty">Task radar unavailable: '+safe((due.error||scheduled.error).message)+'</div>';return}
+ const map=new Map();
+ for(const t of [...(due.data||[]),...(scheduled.data||[])])map.set(t.id,t);
+ const items=[...map.values()].sort((a,b)=>{const rank={urgent:0,high:1,normal:2,low:3};return (rank[a.priority]??4)-(rank[b.priority]??4)||new Date(a.scheduled_at||a.due_at||0)-new Date(b.scheduled_at||b.due_at||0)});
+ $('dailyTasks').innerHTML=items.length?items.map(t=>'<div class="intel-item"><strong>'+safe(t.title)+'</strong><span>'+safe((t.priority||'normal').toUpperCase())+' PRIORITY · '+safe((t.status||'todo').replace('_',' ').toUpperCase())+(t.due_at?' · DUE '+new Date(t.due_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(t.scheduled_at?' · SCHEDULED '+new Date(t.scheduled_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</span></div>').join(''):'<div class="intel-empty">No tasks due or scheduled today. Your task radar is clear.</div>';
+}
+\nasync function loadDeck(){
  $('connection').textContent='● SYNCHRONIZING';
  const {data,error}=await supabase.functions.invoke('jarvis-command-deck');
  if(error){$('connection').textContent='● CONNECTION ERROR';$('loginError').textContent=error.message;return}
