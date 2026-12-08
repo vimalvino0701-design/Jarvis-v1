@@ -17,7 +17,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 .login{max-width:440px;margin:70px auto}.login input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}button{font:inherit}.action{border:1px solid var(--cyan);background:#0d3042;color:var(--cyan);padding:11px 17px;border-radius:8px;cursor:pointer}.action:hover{background:#12445b}.muted{color:var(--muted);font-size:12px}.hidden{display:none}.error{color:#ff9b9b;font-size:13px;min-height:20px}footer{text-align:center;color:#607d91;font-size:11px;padding:35px 15px;letter-spacing:.1em}
 .chat-panel{margin-top:14px}.chat-log{height:280px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 2px}.bubble{max-width:88%;padding:10px 13px;border:1px solid #17435a;border-radius:10px;background:#071827;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;border-color:#28718a;background:#0c2a3b}.bubble.assistant{align-self:flex-start}.chat-compose{display:flex;gap:9px;margin-top:12px}.chat-compose input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.workspaces{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:430px){header{padding:15px}.grid{gap:8px}.panel{padding:14px}}
 
-.intel-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:14px 0}.intel-list{display:flex;flex-direction:column;gap:8px}.intel-item{padding:10px 12px;border:1px solid #17394d;border-radius:8px;background:#081927}.intel-item strong{display:block;font-size:13px}.intel-item span{font-size:11px;color:var(--muted)}.intel-empty{color:var(--muted);font-size:13px;padding:8px 0}.calendar-link{display:inline-block;margin-top:8px;color:var(--cyan);font-size:13px;text-decoration:none}.calendar-link:hover{text-decoration:underline}@media(max-width:800px){.intel-grid{grid-template-columns:1fr}}
+.intel-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:14px 0}.intel-list{display:flex;flex-direction:column;gap:8px}.intel-item{padding:10px 12px;border:1px solid #17394d;border-radius:8px;background:#081927}.intel-item strong{display:block;font-size:13px}.intel-item span{font-size:11px;color:var(--muted)}.intel-empty{color:var(--muted);font-size:13px;padding:8px 0}.calendar-link{display:inline-block;margin-top:8px;color:var(--cyan);font-size:13px;text-decoration:none}.calendar-link:hover{text-decoration:underline}.calendar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.calendar-actions .action{padding:8px 11px;font-size:12px}.calendar-events{margin-top:12px;display:flex;flex-direction:column;gap:7px}.calendar-event{padding:9px 10px;border:1px solid #17394d;border-radius:8px;background:#081927}.calendar-event strong{display:block;font-size:12px}.calendar-event span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.calendar-event a{color:var(--cyan);font-size:11px;text-decoration:none}@media(max-width:800px){.intel-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -40,7 +40,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 
 <div class="intel-grid">
  <div class="panel"><h2 class="section-title">DAILY INTELLIGENCE · TASK RADAR</h2><p class="muted" id="intelDate">Synchronizing today's priorities…</p><div id="dailyTasks" class="intel-list"><div class="intel-empty">Loading your task radar…</div></div></div>
- <div class="panel"><h2 class="section-title">CALENDAR LINK</h2><div class="metric" style="font-size:19px">CHATGPT CONNECTED</div><p class="muted">Google Calendar is connected to ChatGPT. Your standalone JARVIS website still needs its own secure Google OAuth integration before it can read calendar events directly.</p><a class="calendar-link" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Open Google Calendar ↗</a><p class="muted" style="margin-top:12px">No calendar events are being copied or modified by this dashboard yet.</p></div>
+ <div class="panel"><h2 class="section-title">CALENDAR LINK</h2><div class="metric" style="font-size:19px">CHATGPT CONNECTED</div><p class="muted">Google Calendar is connected to ChatGPT. Your standalone JARVIS website still needs its own secure Google OAuth integration before it can read calendar events directly.</p><p class="muted" id="calendarJarvisStatus">JARVIS WEBSITE: CHECKING CONNECTION…</p><a class="calendar-link" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Open Google Calendar ↗</a><p class="muted" style="margin-top:12px">No calendar events are being copied or modified by this dashboard yet.</p><div class="calendar-actions"><button class="action" id="calendarConnect">CONNECT JARVIS</button><button class="action" id="calendarRefresh" type="button">REFRESH EVENTS</button><button class="action hidden" id="calendarDisconnect" type="button">DISCONNECT</button></div><p class="muted" id="calendarInfo" style="margin-top:10px">Google access is requested only when you choose Connect JARVIS.</p><div id="calendarEvents" class="calendar-events"><div class="intel-empty">Upcoming events will appear here after JARVIS is connected.</div></div></div>
 </div>
 <h2 class="section-title">OPERATIONAL WORKSPACES</h2><div class="workspaces" id="workspaces"></div>
 <div class="columns">
@@ -83,6 +83,78 @@ async function loadDailyIntelligence(spaces){
  $('dailyTasks').innerHTML=items.length?items.map(t=>'<div class="intel-item"><strong>'+safe(t.title)+'</strong><span>'+safe((t.priority||'normal').toUpperCase())+' PRIORITY · '+safe((t.status||'todo').replace('_',' ').toUpperCase())+(t.due_at?' · DUE '+new Date(t.due_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(t.scheduled_at?' · SCHEDULED '+new Date(t.scheduled_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</span></div>').join(''):'<div class="intel-empty">No tasks due or scheduled today. Your task radar is clear.</div>';
 }
 
+
+async function calendarRequest(action){
+ const {data,error}=await supabase.functions.invoke('jarvis-google-calendar',{body:{action}});
+ if(error)throw new Error(error.message||'Calendar request failed.');
+ if(data?.error)throw new Error(data.message||data.error);
+ return data||{};
+}
+function calendarTime(event){
+ const raw=event.start?.dateTime||event.start?.date;
+ if(!raw)return 'Time not specified';
+ const date=new Date(raw.length===10?raw+'T00:00:00':raw);
+ if(Number.isNaN(date.getTime()))return raw;
+ return date.toLocaleString([],{dateStyle:'medium',timeStyle:event.start?.dateTime?'short':undefined});
+}
+async function loadCalendarEvents(){
+ const list=$('calendarEvents');
+ list.innerHTML='<div class="intel-empty">Loading your upcoming Google Calendar events…</div>';
+ try{
+  const data=await calendarRequest('events');
+  const events=data.events||[];
+  if(!events.length){list.innerHTML='<div class="intel-empty">No upcoming events in the next 7 days.</div>';return}
+  list.innerHTML=events.map(event=>{
+   const title=safe(event.summary||'(Untitled event)');
+   const when=safe(calendarTime(event));
+   const link=event.htmlLink?'<a href="'+safe(event.htmlLink)+'" target="_blank" rel="noopener noreferrer">Open in Google Calendar ↗</a>':'';
+   return '<div class="calendar-event"><strong>'+title+'</strong><span>'+when+'</span>'+link+'</div>';
+  }).join('');
+ }catch(err){
+  list.innerHTML='<div class="intel-empty">Unable to load calendar events: '+safe(err.message)+'</div>';
+ }
+}
+async function loadCalendarPanel(){
+ const status=$('calendarJarvisStatus'),info=$('calendarInfo');
+ if(!status||!info)return;
+ status.textContent='JARVIS WEBSITE: CHECKING CONNECTION…';
+ try{
+  const data=await calendarRequest('status');
+  if(data.connected){
+   status.textContent='JARVIS WEBSITE: CONNECTED · '+String(data.account_email||'GOOGLE ACCOUNT');
+   info.textContent='JARVIS can read events from your primary Google Calendar for the next 7 days.';
+   $('calendarConnect').textContent='RECONNECT GOOGLE';
+   $('calendarDisconnect').classList.remove('hidden');
+   await loadCalendarEvents();
+  }else{
+   status.textContent='JARVIS WEBSITE: NOT CONNECTED';
+   info.textContent='Connect Google Calendar separately to JARVIS. Your ChatGPT connection remains unchanged.';
+   $('calendarConnect').textContent='CONNECT JARVIS';
+   $('calendarDisconnect').classList.add('hidden');
+   $('calendarEvents').innerHTML='<div class="intel-empty">Upcoming events will appear here after JARVIS is connected.</div>';
+  }
+ }catch(err){
+  status.textContent='JARVIS WEBSITE: SETUP REQUIRED';
+  info.textContent='Google OAuth credentials are not configured yet. Complete the Supabase and Google Cloud setup before connecting.';
+  $('calendarConnect').textContent='CONNECT JARVIS';
+  $('calendarDisconnect').classList.add('hidden');
+  $('calendarEvents').innerHTML='<div class="intel-empty">Calendar connection is waiting for Google OAuth setup.</div>';
+ }
+ const outcome=new URLSearchParams(window.location.search).get('calendar');
+ if(outcome){
+  const messages={
+   connected:'Google Calendar is now connected to the JARVIS website.',
+   denied:'Google Calendar permission was not granted. ChatGPT Calendar remains connected.',
+   expired:'The Google connection request expired. Please try again.',
+   reconnect:'Google did not return a refresh token. Try connecting again and approve offline access.',
+   setup:'Google OAuth setup is still incomplete.',
+   error:'Google Calendar could not be connected. Check the OAuth settings and try again.'
+  };
+  if(messages[outcome])info.textContent=messages[outcome];
+  const cleanUrl=window.location.pathname+window.location.hash;
+  window.history.replaceState({},document.title,cleanUrl);
+ }
+}
 async function loadDeck(){
  $('connection').textContent='● SYNCHRONIZING';
  const {data,error}=await supabase.functions.invoke('jarvis-command-deck');
@@ -101,6 +173,7 @@ async function loadDeck(){
  $('connection').textContent='● CORE CONNECTED';
  await loadDailyIntelligence(spaces);
  await loadChatThread();
+ await loadCalendarPanel();
 }
 
 async function loadChatThread(){
@@ -377,6 +450,29 @@ $('signIn').addEventListener('click',async()=>{
  }finally{
   button.disabled=false;button.textContent='INITIALIZE SESSION';
  }
+});
+$('calendarConnect').addEventListener('click',async()=>{
+ const button=$('calendarConnect');
+ button.disabled=true;button.textContent='OPENING GOOGLE…';
+ $('calendarInfo').textContent='Preparing secure Google authorization…';
+ try{
+  const data=await calendarRequest('connect');
+  if(!data.url)throw new Error('Google authorization URL was not returned.');
+  window.location.assign(data.url);
+ }catch(err){
+  $('calendarInfo').textContent='Calendar setup incomplete: '+err.message+'. Add the Google OAuth secrets in Supabase, then try again.';
+  button.disabled=false;button.textContent='CONNECT JARVIS';
+ }
+});
+$('calendarRefresh').addEventListener('click',loadCalendarEvents);
+$('calendarDisconnect').addEventListener('click',async()=>{
+ if(!window.confirm('Disconnect Google Calendar from the JARVIS website? Your ChatGPT Calendar connection will remain unchanged.'))return;
+ $('calendarInfo').textContent='Disconnecting JARVIS Calendar access…';
+ try{
+  await calendarRequest('disconnect');
+  await loadCalendarPanel();
+  $('calendarInfo').textContent='JARVIS is disconnected from Google Calendar. ChatGPT remains connected.';
+ }catch(err){$('calendarInfo').textContent='Could not disconnect: '+err.message}
 });
 $('refresh').addEventListener('click',loadDeck);
 $('signOut').addEventListener('click',async()=>{
