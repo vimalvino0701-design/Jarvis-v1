@@ -96,6 +96,7 @@ async function loadDailyIntelligence(spaces){
  const events=d.recent_activity||d.activity||[];
  $('activity').innerHTML=events.length?events.map(e=>'<div class="activity">'+safe(e.summary||e.description||e.event_type||e.action||'System activity')+' <span class="muted">'+safe(e.created_at?new Date(e.created_at).toLocaleString():'')+'</span></div>').join(''):'<span class="muted">No activity recorded yet.</span>';
  $('connection').textContent='● CORE CONNECTED';
+ await loadDailyIntelligence(spaces);
  await loadChatThread();
 }
 
