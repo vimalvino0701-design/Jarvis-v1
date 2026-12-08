@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111d">
+<title>J.A.R.V.I.S. — Command Deck</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#0b1b2a;--line:#17435a;--cyan:#58d9ff;--muted:#8ca8ba;--text:#e9f7ff;--gold:#f2b85b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#12314a 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 5vw;border-bottom:1px solid var(--line);background:#06101bcc;position:sticky;top:0;backdrop-filter:blur(12px);z-index:2}
+.brand{letter-spacing:.22em;color:var(--cyan);font-weight:700}.status{font-size:12px;color:#8ee8bd;letter-spacing:.12em}
+main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan);letter-spacing:.22em;font-size:11px}h1{font-size:clamp(28px,5vw,48px);letter-spacing:.08em;margin:8px 0}p.sub{color:var(--muted);margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0}.panel{border:1px solid var(--line);background:linear-gradient(145deg,#0d2233dd,#091724ee);border-radius:12px;padding:18px;box-shadow:0 10px 35px #0003}.metric{font-size:30px;color:var(--cyan);font-weight:650}.label{font-size:11px;color:var(--muted);letter-spacing:.15em;text-transform:uppercase}
+.workspaces{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.workspace{min-height:105px;text-align:left;color:var(--text);cursor:pointer}.workspace:hover,.workspace.active{border-color:var(--cyan);box-shadow:0 0 22px #58d9ff22}.workspace strong{display:block;font-size:15px;margin-bottom:6px}.workspace span{color:var(--muted);font-size:12px}
+.columns{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.section-title{font-size:12px;letter-spacing:.16em;color:var(--cyan);margin:0 0 14px}.activity{padding:10px 0;border-bottom:1px solid #173246;color:#c4d8e5;font-size:13px}.activity:last-child{border:0}
+.login{max-width:440px;margin:70px auto}.login input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}button{font:inherit}.action{border:1px solid var(--cyan);background:#0d3042;color:var(--cyan);padding:11px 17px;border-radius:8px;cursor:pointer}.action:hover{background:#12445b}.muted{color:var(--muted);font-size:12px}.hidden{display:none}.error{color:#ff9b9b;font-size:13px;min-height:20px}footer{text-align:center;color:#607d91;font-size:11px;padding:35px 15px;letter-spacing:.1em}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.workspaces{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:430px){header{padding:15px}.grid{gap:8px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><div class="brand">J.A.R.V.I.S. <span style="color:#8ca8ba;font-weight:400">/ COMMAND DECK</span></div><div class="status" id="connection">● SYSTEM STANDBY</div></header>
+<main>
+<section id="login" class="panel login">
+<div class="eyebrow">SECURE ACCESS</div><h1>WELCOME BACK</h1><p class="sub">Authenticate to access your personal command system.</p>
+<label class="label" for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Your account email">
+<label class="label" for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password">
+<button class="action" id="signIn">INITIALIZE SESSION</button><p class="error" id="loginError"></p><p class="muted">Your credentials are sent directly to Supabase Auth. They are not stored in this page.</p>
+</section>
+<section id="deck" class="hidden">
+<div class="eyebrow">PERSONAL ARTIFICIAL INTELLIGENCE SYSTEM</div><h1>COMMAND DECK</h1><p class="sub">All systems converge here. Select a workspace to focus your operations.</p>
+<div class="grid">
+<div class="panel"><div class="label">Active workspaces</div><div class="metric" id="workspaceCount">—</div></div>
+<div class="panel"><div class="label">Open tasks</div><div class="metric" id="taskCount">—</div></div>
+<div class="panel"><div class="label">Pending approvals</div><div class="metric" id="approvalCount">—</div></div>
+<div class="panel"><div class="label">System status</div><div class="metric" style="font-size:20px">ONLINE</div></div>
+</div>
+<h2 class="section-title">OPERATIONAL WORKSPACES</h2><div class="workspaces" id="workspaces"></div>
+<div class="columns">
+<div class="panel"><h2 class="section-title">RECENT ACTIVITY</h2><div id="activity"><span class="muted">Awaiting system data…</span></div></div>
+<div class="panel"><h2 class="section-title">JARVIS CORE</h2><p>Command Deck connection established. Workspace navigation and live operational summaries are active.</p><p class="muted" id="selectedWorkspace">FOCUS: PERSONAL OS</p><button class="action" id="refresh">REFRESH SYSTEM</button> <button class="action" id="signOut">SIGN OUT</button><p class="muted" style="margin-top:18px">Voice control, assistant conversation and approval actions are scheduled for subsequent development stages.</p></div>
+</div>
+</section>
+</main>
+<footer>J.A.R.V.I.S. CORE · PRIVATE COMMAND SYSTEM · BUILD 0.1</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const SUPABASE_URL='https://rvpqigndoniqmbfvyxxa.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Dd4-ijjXMZ8B45aOOlE5vg_Gl4qTI-g';
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=id=>document.getElementById(id);
+let currentWorkspace=null;
+function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
+function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadDeck(){
+ $('connection').textContent='● SYNCHRONIZING';
+ const {data,error}=await supabase.functions.invoke('jarvis-command-deck');
+ if(error){$('connection').textContent='● CONNECTION ERROR';$('loginError').textContent=error.message;return}
+ const d=data||{};
+ const spaces=d.workspaces||[];
+ $('workspaceCount').textContent=spaces.length;
+ $('taskCount').textContent=d.open_tasks??d.task_count??0;
+ $('approvalCount').textContent=d.pending_approvals??d.approval_count??0;
+ $('workspaces').innerHTML=spaces.map((w,i)=>'<button class="panel workspace '+(currentWorkspace===w.id?'active':'')+'" data-id="'+safe(w.id)+'"><strong>'+safe(w.name)+'</strong><span>'+safe((w.slug||'workspace').toUpperCase())+' · ACTIVE</span></button>').join('');
+ document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase()}));
+ const events=d.recent_activity||d.activity||[];
+ $('activity').innerHTML=events.length?events.map(e=>'<div class="activity">'+safe(e.description||e.event_type||e.action||'System activity')+' <span class="muted">'+safe(e.created_at?new Date(e.created_at).toLocaleString():'')+'</span></div>').join(''):'<span class="muted">No activity recorded yet.</span>';
+ $('connection').textContent='● CORE CONNECTED';
+}
+$('signIn').addEventListener('click',async()=>{
+ $('loginError').textContent='';
+ const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ if(error){$('loginError').textContent=error.message;return}
+ showDeck(true);await loadDeck();
+});
+$('refresh').addEventListener('click',loadDeck);
+$('signOut').addEventListener('click',async()=>{await supabase.auth.signOut();showDeck(false)});
+const {data:{session}}=await supabase.auth.getSession();
+if(session){showDeck(true);await loadDeck()}
+supabase.auth.onAuthStateChange((_event,session)=>{if(!session)showDeck(false)});
+</script>
+</body></html>
