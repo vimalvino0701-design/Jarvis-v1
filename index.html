@@ -15,7 +15,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 .workspaces{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.workspace{min-height:105px;text-align:left;color:var(--text);cursor:pointer}.workspace:hover,.workspace.active{border-color:var(--cyan);box-shadow:0 0 22px #58d9ff22}.workspace strong{display:block;font-size:15px;margin-bottom:6px}.workspace span{color:var(--muted);font-size:12px}
 .columns{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.section-title{font-size:12px;letter-spacing:.16em;color:var(--cyan);margin:0 0 14px}.activity{padding:10px 0;border-bottom:1px solid #173246;color:#c4d8e5;font-size:13px}.activity:last-child{border:0}
 .login{max-width:440px;margin:70px auto}.login input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}button{font:inherit}.action{border:1px solid var(--cyan);background:#0d3042;color:var(--cyan);padding:11px 17px;border-radius:8px;cursor:pointer}.action:hover{background:#12445b}.muted{color:var(--muted);font-size:12px}.hidden{display:none}.error{color:#ff9b9b;font-size:13px;min-height:20px}footer{text-align:center;color:#607d91;font-size:11px;padding:35px 15px;letter-spacing:.1em}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.workspaces{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:430px){header{padding:15px}.grid{gap:8px}.panel{padding:14px}}
+.chat-panel{margin-top:14px}.chat-log{height:280px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 2px}.bubble{max-width:88%;padding:10px 13px;border:1px solid #17435a;border-radius:10px;background:#071827;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;border-color:#28718a;background:#0c2a3b}.bubble.assistant{align-self:flex-start}.chat-compose{display:flex;gap:9px;margin-top:12px}.chat-compose input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.workspaces{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:430px){header{padding:15px}.grid{gap:8px}.panel{padding:14px}}
 </style>
 </head>
 <body>
@@ -40,6 +40,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 <div class="panel"><h2 class="section-title">RECENT ACTIVITY</h2><div id="activity"><span class="muted">Awaiting system data…</span></div></div>
 <div class="panel"><h2 class="section-title">JARVIS CORE</h2><p>Command Deck connection established. Workspace navigation and live operational summaries are active.</p><p class="muted" id="selectedWorkspace">FOCUS: PERSONAL OS</p><button class="action" id="refresh">REFRESH SYSTEM</button> <button class="action" id="signOut">SIGN OUT</button><p class="muted" style="margin-top:18px">Voice control, assistant conversation and approval actions are scheduled for subsequent development stages.</p></div>
 </div>
+<div class="panel chat-panel"><h2 class="section-title">JARVIS CONVERSATION LINK</h2><p class="muted">Persistent workspace chat · Basic command engine · AI provider not connected</p><div id="chatLog" class="chat-log"><span class="muted">Initializing secure conversation…</span></div><form id="chatForm" class="chat-compose"><input id="chatInput" autocomplete="off" placeholder="Talk to JARVIS… (try: help)" aria-label="Message JARVIS"><button class="action" id="chatSend" type="submit">SEND</button></form><p class="muted" id="chatStatus">Conversation is private to your account.</p></div>
 </section>
 </main>
 <footer>J.A.R.V.I.S. CORE · PRIVATE COMMAND SYSTEM · BUILD 0.1</footer>
@@ -50,6 +51,8 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Dd4-ijjXMZ8B45aOOlE5vg_Gl4qTI-g';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id);
 let currentWorkspace=null;
+let currentUser=null;
+let activeThreadId=null;
 function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadDeck(){
@@ -58,15 +61,82 @@ async function loadDeck(){
  if(error){$('connection').textContent='● CONNECTION ERROR';$('loginError').textContent=error.message;return}
  const d=data||{};
  const spaces=d.workspaces||[];
+ if(!currentWorkspace) currentWorkspace=(spaces.find(w=>w.slug==='personal')||spaces[0]||{}).id||null;
  $('workspaceCount').textContent=spaces.length;
  $('taskCount').textContent=d.metrics?.open_tasks??d.open_tasks??d.task_count??0;
  $('approvalCount').textContent=d.metrics?.pending_approvals??d.pending_approvals??d.approval_count??0;
  $('workspaces').innerHTML=spaces.map((w,i)=>'<button class="panel workspace '+(currentWorkspace===w.id?'active':'')+'" data-id="'+safe(w.id)+'"><strong>'+safe(w.name)+'</strong><span>'+safe((w.slug||'workspace').toUpperCase())+' · ACTIVE</span></button>').join('');
- document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase()}));
+ document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;activeThreadId=null;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase();loadChatThread()}));
  const events=d.recent_activity||d.activity||[];
  $('activity').innerHTML=events.length?events.map(e=>'<div class="activity">'+safe(e.summary||e.description||e.event_type||e.action||'System activity')+' <span class="muted">'+safe(e.created_at?new Date(e.created_at).toLocaleString():'')+'</span></div>').join(''):'<span class="muted">No activity recorded yet.</span>';
  $('connection').textContent='● CORE CONNECTED';
+ await loadChatThread();
 }
+
+async function loadChatThread(){
+ if(!currentWorkspace)return;
+ const {data:{user},error:userError}=await supabase.auth.getUser();
+ if(userError||!user){$('chatStatus').textContent='Sign-in required for chat.';return}
+ currentUser=user;
+ const {data:thread,error:threadError}=await supabase.from('assistant_threads').select('id').eq('workspace_id',currentWorkspace).eq('created_by',user.id).is('archived_at',null).order('updated_at',{ascending:false}).limit(1).maybeSingle();
+ if(threadError){$('chatStatus').textContent='Chat unavailable: '+threadError.message;return}
+ if(thread)activeThreadId=thread.id;
+ else{
+  const {data:newThread,error:createError}=await supabase.from('assistant_threads').insert({workspace_id:currentWorkspace,created_by:user.id,title:'New conversation',interaction_mode:'chat'}).select('id').single();
+  if(createError){$('chatStatus').textContent='Unable to start chat: '+createError.message;return}
+  activeThreadId=newThread.id;
+ }
+ const {data:messages,error:messagesError}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
+ if(messagesError){$('chatStatus').textContent='Unable to load conversation: '+messagesError.message;return}
+ renderChat(messages||[]);$('chatStatus').textContent='Connected · '+(messages||[]).length+' saved messages';
+}
+function renderChat(messages){
+ const log=$('chatLog');log.innerHTML='';
+ if(!messages.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='JARVIS online. Type “help” to see available starter commands.';log.appendChild(empty)}
+ for(const m of messages){const b=document.createElement('div');b.className='bubble '+(m.role==='user'?'user':'assistant');b.textContent=m.content;log.appendChild(b)}
+ log.scrollTop=log.scrollHeight;
+}
+async function saveChatMessage(role,content){
+ const {error}=await supabase.from('assistant_messages').insert({workspace_id:currentWorkspace,thread_id:activeThreadId,role,content,created_by:currentUser.id});
+ if(error)throw error;
+ await supabase.from('assistant_threads').update({updated_at:new Date().toISOString()}).eq('id',activeThreadId);
+}
+async function runStarterCommand(input){
+ const t=input.trim(),low=t.toLowerCase();
+ const taskMatch=t.match(/^(?:remind me to|add task|create task|task)\s+(.+)/i);
+ if(taskMatch){
+  const title=taskMatch[1].trim();
+  const {error}=await supabase.from('tasks').insert({workspace_id:currentWorkspace,created_by:currentUser.id,title,source:'jarvis_chat'});
+  if(error)return 'I could not create that task: '+error.message;
+  $('taskCount').textContent=String((Number($('taskCount').textContent)||0)+1);
+  return 'Task added to this workspace: “'+title+'”.';
+ }
+ const rememberMatch=t.match(/^(?:remember that|remember)\s+(.+)/i);
+ if(rememberMatch){
+  const content=rememberMatch[1].trim();
+  const {error}=await supabase.from('memories').insert({workspace_id:currentWorkspace,created_by:currentUser.id,memory_type:'context',title:content.slice(0,80),content,source:'explicit_chat_command',importance:3});
+  if(error)return 'I could not save that memory: '+error.message;
+  return 'Saved to this workspace memory. You can ask me to review it later.';
+ }
+ if(/^(help|commands|what can you do)\b/.test(low))return 'Starter commands:\n• “status” — show task and approval counts\n• “show workspaces” — list active workspaces\n• “add task [title]” or “remind me to [task]” — create a task\n• “remember that [fact]” — save an explicit workspace memory\n\nThis is the basic command engine, not full AI reasoning yet.';
+ if(low.includes('status'))return 'System online. Active workspaces: '+$('workspaceCount').textContent+'. Open tasks: '+$('taskCount').textContent+'. Pending approvals: '+$('approvalCount').textContent+'. Current focus: '+$('selectedWorkspace').textContent.replace('FOCUS: ','')+'.';
+ if(low.includes('workspace'))return 'Your active workspaces are Business OS, Employment OS, Media OS and Personal OS. Select one above to change focus.';
+ if(/^(hi|hello|hey|good morning|good evening)\b/.test(low))return 'Hello. JARVIS core is connected. I can manage basic tasks and explicit workspace memories. Advanced AI reasoning comes later.';
+ return 'I saved your message in this workspace conversation. My basic command engine does not yet understand that request. Try “help”, “status”, “add task …”, or “remember that …”.';
+}
+$('chatForm').addEventListener('submit',async e=>{
+ e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message||!activeThreadId||!currentUser)return;
+ input.value='';$('chatSend').disabled=true;$('chatStatus').textContent='JARVIS is processing…';
+ try{
+  await saveChatMessage('user',message);
+  const reply=await runStarterCommand(message);
+  await saveChatMessage('assistant',reply);
+  const {data:messages}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
+  renderChat(messages||[]);$('chatStatus').textContent='Saved · Basic command engine';
+ }catch(err){$('chatStatus').textContent='Chat error: '+err.message}
+ finally{$('chatSend').disabled=false;input.focus()}
+});
+
 $('signIn').addEventListener('click',async()=>{
  $('loginError').textContent='';
  const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
