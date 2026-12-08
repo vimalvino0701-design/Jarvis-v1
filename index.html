@@ -58,6 +58,7 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Dd4-ijjXMZ8B45aOOlE5vg_Gl4qTI-g';
 const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 const $=id=>document.getElementById(id);
 let currentWorkspace=null;
+let currentSpaces=[];
 let currentUser=null;
 let activeThreadId=null;
 function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
@@ -88,6 +89,7 @@ async function loadDeck(){
  if(error){$('connection').textContent='● CONNECTION ERROR';$('loginError').textContent=error.message;return}
  const d=data||{};
  const spaces=d.workspaces||[];
+ currentSpaces=spaces;
  if(!currentWorkspace) currentWorkspace=(spaces.find(w=>w.slug==='personal')||spaces[0]||{}).id||null;
  $('workspaceCount').textContent=spaces.length;
  $('taskCount').textContent=d.metrics?.open_tasks??d.open_tasks??d.task_count??0;
@@ -160,7 +162,45 @@ async function runStarterCommand(input){
   const {error}=await supabase.from('tasks').insert({workspace_id:currentWorkspace,created_by:currentUser.id,title,source:'jarvis_chat'});
   if(error)return 'I could not create that task: '+error.message;
   $('taskCount').textContent=String((Number($('taskCount').textContent)||0)+1);
-  return 'Task added to this workspace: “'+title+'”.';
+  await loadDailyIntelligence(currentSpaces);
+  return 'Task added to this workspace: “'+title+'”. Status: TO DO.';
+ }
+ const listTasksMatch=t.match(/^(?:show|list|view)(?: my)?\s+tasks\b/i);
+ if(listTasksMatch){
+  const {data:tasks,error}=await supabase.from('tasks')
+   .select('id,title,status,priority,due_at,scheduled_at')
+   .eq('workspace_id',currentWorkspace)
+   .not('status','in','(completed,cancelled)')
+   .order('created_at',{ascending:false})
+   .limit(100);
+  if(error)return 'I could not load this workspace’s tasks: '+error.message;
+  if(!tasks?.length)return 'There are no open tasks in this workspace.';
+  const rank={urgent:0,high:1,normal:2,low:3};
+  tasks.sort((a,b)=>(rank[a.priority]??4)-(rank[b.priority]??4)||new Date(a.due_at||a.scheduled_at||'2999-12-31')-new Date(b.due_at||b.scheduled_at||'2999-12-31'));
+  return 'Open tasks in this workspace ('+tasks.length+'):\\n'+tasks.slice(0,20).map((task,i)=>(i+1)+'. ['+(task.priority||'normal').toUpperCase()+'] '+task.title+' — '+(task.status||'todo').replace('_',' ').toUpperCase()+(task.due_at?' — due '+new Date(task.due_at).toLocaleString(): '')+' — ID '+task.id.slice(-6)).join('\\n')+(tasks.length>20?'\\nShowing the first 20 tasks.':'');
+ }
+ const taskAction=t.match(/^(complete|finish|start|begin)\s+task\s+(.+)$/i);
+ if(taskAction){
+  const action=taskAction[1].toLowerCase();
+  const key=taskAction[2].trim().replace(/^["']|["']$/g,'').toLowerCase();
+  const {data:tasks,error:findError}=await supabase.from('tasks')
+   .select('id,title,status,priority,due_at,scheduled_at')
+   .eq('workspace_id',currentWorkspace)
+   .not('status','in','(completed,cancelled)')
+   .order('created_at',{ascending:false})
+   .limit(100);
+  if(findError)return 'I could not find that task: '+findError.message;
+  const matches=(tasks||[]).filter(task=>task.title.toLowerCase()===key||(key.length>=4&&task.id.toLowerCase().endsWith(key)));
+  if(!matches.length)return 'I could not find an open task with that exact title or ID suffix. Try “show tasks” to see the task list.';
+  if(matches.length>1)return 'More than one task matches that title. Use “show tasks” and identify it by the six-character ID shown beside the task.';
+  const task=matches[0];
+  const nextStatus=(action==='complete'||action==='finish')?'completed':'in_progress';
+  const update={status:nextStatus,completed_at:nextStatus==='completed'?new Date().toISOString():null};
+  const {error:updateError}=await supabase.from('tasks').update(update).eq('id',task.id).eq('workspace_id',currentWorkspace);
+  if(updateError)return 'I found the task, but could not update it: '+updateError.message;
+  if(nextStatus==='completed')$('taskCount').textContent=String(Math.max(0,(Number($('taskCount').textContent)||0)-1));
+  await loadDailyIntelligence(currentSpaces);
+  return 'Task updated: “'+task.title+'” is now '+nextStatus.replace('_',' ').toUpperCase()+'.';
  }
  const rememberMatch=t.match(/^(?:remember that|remember)\s+(.+)/i);
  if(rememberMatch){
@@ -176,7 +216,7 @@ async function runStarterCommand(input){
    return 'I found '+memories.length+' saved '+(memories.length===1?'memory':'memories')+' in this workspace:\n'+memories.map((m,i)=>(i+1)+'. '+(m.content||m.title)).join('\n')+'\n\nThese are retrieved from your saved workspace memory, not guessed.';
   }catch(err){return 'I could not retrieve workspace memories: '+err.message}
  }
- if(/^(help|commands|what can you do)\b/.test(low))return 'Starter commands:\n• “status” — show task and approval counts\n• “show workspaces” — list active workspaces\n• “add task [title]” or “remind me to [task]” — create a task\n• “remember that [fact]” — save an explicit workspace memory\n\nThis is the basic command engine, not full AI reasoning yet.';
+ if(/^(help|commands|what can you do)\b/.test(low))return 'Starter commands:\n• “status” — show task and approval counts\n• “show workspaces” — list active workspaces\n• “add task [title]” or “remind me to [task]” — create a task\n• “show tasks” — list open tasks in this workspace\n• “start task [exact title]” — mark a task in progress\n• “complete task [exact title]” — complete a task (the task ID suffix also works)\n• “remember that [fact]” — save an explicit workspace memory\n\nThis is the basic command engine, not full AI reasoning yet.';
  if(low.includes('status'))return 'System online. Active workspaces: '+$('workspaceCount').textContent+'. Open tasks: '+$('taskCount').textContent+'. Pending approvals: '+$('approvalCount').textContent+'. Current focus: '+$('selectedWorkspace').textContent.replace('FOCUS: ','')+'.';
  if(low.includes('workspace'))return 'Your active workspaces are Business OS, Employment OS, Media OS and Personal OS. Select one above to change focus.';
  if(/^(hi|hello|hey|good morning|good evening)\b/.test(low))return 'Hello. JARVIS core is connected. I can manage basic tasks and explicit workspace memories. Advanced AI reasoning comes later.';
