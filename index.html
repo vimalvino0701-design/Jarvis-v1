@@ -177,7 +177,7 @@ async function runStarterCommand(input){
   if(!tasks?.length)return 'There are no open tasks in this workspace.';
   const rank={urgent:0,high:1,normal:2,low:3};
   tasks.sort((a,b)=>(rank[a.priority]??4)-(rank[b.priority]??4)||new Date(a.due_at||a.scheduled_at||'2999-12-31')-new Date(b.due_at||b.scheduled_at||'2999-12-31'));
-  return 'Open tasks in this workspace ('+tasks.length+'):\\n'+tasks.slice(0,20).map((task,i)=>(i+1)+'. ['+(task.priority||'normal').toUpperCase()+'] '+task.title+' — '+(task.status||'todo').replace('_',' ').toUpperCase()+(task.due_at?' — due '+new Date(task.due_at).toLocaleString(): '')+' — ID '+task.id.slice(-6)).join('\\n')+(tasks.length>20?'\\nShowing the first 20 tasks.':'');
+  return 'Open tasks in this workspace ('+tasks.length+'):\n'+tasks.slice(0,20).map((task,i)=>(i+1)+'. ['+(task.priority||'normal').toUpperCase()+'] '+task.title+' — '+(task.status||'todo').replace('_',' ').toUpperCase()+(task.due_at?' — due '+new Date(task.due_at).toLocaleString(): '')+' — ID '+task.id.slice(-6)).join('\n')+(tasks.length>20?'\nShowing the first 20 tasks.':'');
  }
  const taskAction=t.match(/^(complete|finish|start|begin)\s+task\s+(.+)$/i);
  if(taskAction){
