@@ -464,7 +464,7 @@ $('calendarConnect').addEventListener('click',async()=>{
   button.disabled=false;button.textContent='CONNECT JARVIS';
  }
 });
-$('calendarRefresh').addEventListener('click',loadCalendarEvents);
+$('calendarRefresh').addEventListener('click',loadCalendarPanel);
 $('calendarDisconnect').addEventListener('click',async()=>{
  if(!window.confirm('Disconnect Google Calendar from the JARVIS website? Your ChatGPT Calendar connection will remain unchanged.'))return;
  $('calendarInfo').textContent='Disconnecting JARVIS Calendar access…';
