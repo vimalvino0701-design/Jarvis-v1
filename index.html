@@ -55,7 +55,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://rvpqigndoniqmbfvyxxa.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_Dd4-ijjXMZ8B45aOOlE5vg_Gl4qTI-g';
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
 const $=id=>document.getElementById(id);
 let currentWorkspace=null;
 let currentUser=null;
@@ -196,15 +196,44 @@ $('chatForm').addEventListener('submit',async e=>{
 });
 
 $('signIn').addEventListener('click',async()=>{
+ const button=$('signIn');
  $('loginError').textContent='';
- const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
- if(error){$('loginError').textContent=error.message;return}
- showDeck(true);await loadDeck();
+ button.disabled=true;button.textContent='AUTHENTICATING…';
+ try{
+  const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+  if(error)throw error;
+  if(!data.session)throw new Error('Sign-in returned no session. Check browser storage permissions.');
+  const {data:stored,error:restoreError}=await supabase.auth.getSession();
+  if(restoreError)throw restoreError;
+  if(!stored.session)throw new Error('Your session could not be saved in this browser. Enable site data/local storage for this site.');
+  showDeck(true);await loadDeck();
+ }catch(err){
+  $('loginError').textContent='Sign-in/session error: '+(err?.message||String(err));
+ }finally{
+  button.disabled=false;button.textContent='INITIALIZE SESSION';
+ }
 });
 $('refresh').addEventListener('click',loadDeck);
-$('signOut').addEventListener('click',async()=>{await supabase.auth.signOut();showDeck(false)});
-const {data:{session}}=await supabase.auth.getSession();
-if(session){showDeck(true);await loadDeck()}
-supabase.auth.onAuthStateChange((_event,session)=>{if(!session)showDeck(false)});
+$('signOut').addEventListener('click',async()=>{
+ try{await supabase.auth.signOut();}catch(err){$('loginError').textContent='Sign-out error: '+err.message}
+ showDeck(false);
+});
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==='SIGNED_OUT'||!session){showDeck(false)}
+});
+try{
+ const {data:{session},error}=await supabase.auth.getSession();
+ if(error)throw error;
+ if(session){
+  showDeck(true);
+  await loadDeck();
+ }else{
+  showDeck(false);
+  $('loginError').textContent='No saved session found. Sign in once; JARVIS will keep the session in this browser.';
+ }
+}catch(err){
+ showDeck(false);
+ $('loginError').textContent='Session restore error: '+(err?.message||String(err));
+}
 </script>
 </body></html>
