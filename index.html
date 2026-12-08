@@ -81,7 +81,8 @@ async function loadDailyIntelligence(spaces){
  const items=[...map.values()].sort((a,b)=>{const rank={urgent:0,high:1,normal:2,low:3};return (rank[a.priority]??4)-(rank[b.priority]??4)||new Date(a.scheduled_at||a.due_at||0)-new Date(b.scheduled_at||b.due_at||0)});
  $('dailyTasks').innerHTML=items.length?items.map(t=>'<div class="intel-item"><strong>'+safe(t.title)+'</strong><span>'+safe((t.priority||'normal').toUpperCase())+' PRIORITY · '+safe((t.status||'todo').replace('_',' ').toUpperCase())+(t.due_at?' · DUE '+new Date(t.due_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(t.scheduled_at?' · SCHEDULED '+new Date(t.scheduled_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</span></div>').join(''):'<div class="intel-empty">No tasks due or scheduled today. Your task radar is clear.</div>';
 }
-\nasync function loadDeck(){
+
+async function loadDeck(){
  $('connection').textContent='● SYNCHRONIZING';
  const {data,error}=await supabase.functions.invoke('jarvis-command-deck');
  if(error){$('connection').textContent='● CONNECTION ERROR';$('loginError').textContent=error.message;return}
@@ -172,10 +173,20 @@ async function runStarterCommand(input){
   try{
    const memories=await retrieveWorkspaceMemories(t);
    if(!memories.length)return 'I could not find any saved memories in this workspace yet.';
-   return 'I found '+memories.length+' saved '+(memories.length===1?'memory':'memories')+' in this workspace:\n'+memories.map((m,i)=>(i+1)+'. '+(m.content||m.title)).join('\n')+'\n\nThese are retrieved from your saved workspace memory, not guessed.';
+   return 'I found '+memories.length+' saved '+(memories.length===1?'memory':'memories')+' in this workspace:
+'+memories.map((m,i)=>(i+1)+'. '+(m.content||m.title)).join('
+')+'
+
+These are retrieved from your saved workspace memory, not guessed.';
   }catch(err){return 'I could not retrieve workspace memories: '+err.message}
  }
- if(/^(help|commands|what can you do)\b/.test(low))return 'Starter commands:\n• “status” — show task and approval counts\n• “show workspaces” — list active workspaces\n• “add task [title]” or “remind me to [task]” — create a task\n• “remember that [fact]” — save an explicit workspace memory\n\nThis is the basic command engine, not full AI reasoning yet.';
+ if(/^(help|commands|what can you do)\b/.test(low))return 'Starter commands:
+• “status” — show task and approval counts
+• “show workspaces” — list active workspaces
+• “add task [title]” or “remind me to [task]” — create a task
+• “remember that [fact]” — save an explicit workspace memory
+
+This is the basic command engine, not full AI reasoning yet.';
  if(low.includes('status'))return 'System online. Active workspaces: '+$('workspaceCount').textContent+'. Open tasks: '+$('taskCount').textContent+'. Pending approvals: '+$('approvalCount').textContent+'. Current focus: '+$('selectedWorkspace').textContent.replace('FOCUS: ','')+'.';
  if(low.includes('workspace'))return 'Your active workspaces are Business OS, Employment OS, Media OS and Personal OS. Select one above to change focus.';
  if(/^(hi|hello|hey|good morning|good evening)\b/.test(low))return 'Hello. JARVIS core is connected. I can manage basic tasks and explicit workspace memories. Advanced AI reasoning comes later.';
