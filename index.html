@@ -101,6 +101,29 @@ async function saveChatMessage(role,content){
  if(error)throw error;
  await supabase.from('assistant_threads').update({updated_at:new Date().toISOString()}).eq('id',activeThreadId);
 }
+
+async function retrieveWorkspaceMemories(query){
+ const {data:rows,error}=await supabase.from('memories')
+  .select('memory_type,title,content,importance,created_at,updated_at')
+  .eq('workspace_id',currentWorkspace)
+  .eq('created_by',currentUser.id)
+  .is('archived_at',null)
+  .order('importance',{ascending:false})
+  .order('updated_at',{ascending:false})
+  .limit(40);
+ if(error)throw error;
+ const stop=new Set(['what','which','who','when','where','why','how','do','does','did','you','i','my','me','we','our','your','the','a','an','is','are','was','were','about','tell','show','list','find','remember','recall','saved','save','memory','memories','can','please','could','would']);
+ const terms=(query.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(x=>x.length>2&&!stop.has(x));
+ const ranked=(rows||[]).map(row=>{
+  const hay=(String(row.title||'')+' '+String(row.content||'')).toLowerCase();
+  const score=terms.reduce((n,term)=>n+(hay.includes(term)?1:0),0);
+  return {row,score};
+ }).sort((a,b)=>b.score-a.score||new Date(b.row.updated_at||b.row.created_at)-new Date(a.row.updated_at||a.row.created_at));
+ const matches=ranked.filter(x=>x.score>0).slice(0,5);
+ const chosen=matches.length?matches:ranked.slice(0,5);
+ return chosen.map(x=>x.row);
+}
+
 async function runStarterCommand(input){
  const t=input.trim(),low=t.toLowerCase();
  const taskMatch=t.match(/^(?:remind me to|add task|create task|task)\s+(.+)/i);
@@ -117,6 +140,13 @@ async function runStarterCommand(input){
   const {error}=await supabase.from('memories').insert({workspace_id:currentWorkspace,created_by:currentUser.id,memory_type:'context',title:content.slice(0,80),content,source:'explicit_chat_command',importance:3});
   if(error)return 'I could not save that memory: '+error.message;
   return 'Saved to this workspace memory. You can ask me to review it later.';
+ }
+ if(/\\b(remember|memory|memories|saved|main project|my project)\\b/i.test(low)&&(/\\b(what|which|show|list|tell|about|recall|review|do you)\\b/i.test(low)||/^(show|list) memories\\b/i.test(low))){
+  try{
+   const memories=await retrieveWorkspaceMemories(t);
+   if(!memories.length)return 'I could not find any saved memories in this workspace yet.';
+   return 'I found '+memories.length+' saved memory'+(memories.length===1?'':'ies')+' in this workspace:\\n'+memories.map((m,i)=>(i+1)+'. '+(m.content||m.title)).join('\\n')+'\\n\\nThese are retrieved from your saved workspace memory, not guessed.';
+  }catch(err){return 'I could not retrieve workspace memories: '+err.message}
  }
  if(/^(help|commands|what can you do)\b/.test(low))return 'Starter commands:\n• “status” — show task and approval counts\n• “show workspaces” — list active workspaces\n• “add task [title]” or “remind me to [task]” — create a task\n• “remember that [fact]” — save an explicit workspace memory\n\nThis is the basic command engine, not full AI reasoning yet.';
  if(low.includes('status'))return 'System online. Active workspaces: '+$('workspaceCount').textContent+'. Open tasks: '+$('taskCount').textContent+'. Pending approvals: '+$('approvalCount').textContent+'. Current focus: '+$('selectedWorkspace').textContent.replace('FOCUS: ','')+'.';
