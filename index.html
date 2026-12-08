@@ -157,18 +157,18 @@ async function retrieveWorkspaceMemories(query){
 
 function parseTaskDateTime(dateText,timeText,defaultHour){
  const raw=String(dateText||'').trim().toLowerCase();
- const now=new Date();
- let year=now.getFullYear(),month=now.getMonth(),day=now.getDate();
- if(raw==='tomorrow')day+=1;
- else if(raw==='day after tomorrow')day+=2;
+ const date=new Date();
+ date.setHours(defaultHour,0,0,0);
+ if(raw==='tomorrow')date.setDate(date.getDate()+1);
+ else if(raw==='day after tomorrow')date.setDate(date.getDate()+2);
  else if(raw==='today'){}
  else{
   const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(!m)return null;
-  year=Number(m[1]);month=Number(m[2])-1;day=Number(m[3]);
+  const year=Number(m[1]),month=Number(m[2])-1,day=Number(m[3]);
+  date.setFullYear(year,month,day);
+  if(date.getFullYear()!==year||date.getMonth()!==month||date.getDate()!==day)return null;
  }
- const date=new Date(year,month,day,defaultHour,0,0,0);
- if(date.getFullYear()!==year||date.getMonth()!==month||date.getDate()!==day)return null;
  let hour=defaultHour,minute=0;
  if(timeText){
   const tm=String(timeText).trim().toLowerCase().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
