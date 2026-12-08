@@ -314,7 +314,22 @@ function extractTaskDetails(rawText,isReminder){
    return 'I found '+memories.length+' saved '+(memories.length===1?'memory':'memories')+' in this workspace:\n'+memories.map((m,i)=>(i+1)+'. '+(m.content||m.title)).join('\n')+'\n\nThese are retrieved from your saved workspace memory, not guessed.';
   }catch(err){return 'I could not retrieve workspace memories: '+err.message}
  }
- if(/^(help|commands|what can you do)\b/.test(low))return 'Starter commands:\n• “status” — show task and approval counts\n• “show workspaces” — list active workspaces\n• “add task [title] priority high due tomorrow” — create a prioritized task with a deadline\n• “remind me to [task] tomorrow at 9am” — create a scheduled reminder\n• “show tasks” — list open tasks, deadlines and scheduled times\n• “set priority high for task [exact title]” — change priority\n• “set due tomorrow for task [exact title]” — change deadline\n• “schedule task [exact title] for tomorrow at 9am” — set its scheduled time\n• “start task [exact title]” — mark a task in progress\n• “complete task [exact title]” — complete a task (the task ID suffix also works)\n• “remember that [fact]” — save an explicit workspace memory\n\nThis is the basic command engine, not full AI reasoning yet.';
+ if(/^(help|commands|what can you do)\\b/.test(low))return [
+  'Starter commands:',
+  '• “status” — show task and approval counts',
+  '• “show workspaces” — list active workspaces',
+  '• “add task [title] priority high due tomorrow” — create a prioritized task with a deadline',
+  '• “remind me to [task] tomorrow at 9am” — create a scheduled reminder',
+  '• “show tasks” — list open tasks, deadlines and scheduled times',
+  '• “set priority high for task [exact title]” — change priority',
+  '• “set due tomorrow for task [exact title]” — change deadline',
+  '• “schedule task [exact title] for tomorrow at 9am” — set its scheduled time',
+  '• “start task [exact title]” — mark a task in progress',
+  '• “complete task [exact title]” — complete a task (the task ID suffix also works)',
+  '• “remember that [fact]” — save an explicit workspace memory',
+  '',
+  'This is the basic command engine, not full AI reasoning yet.'
+ ].join('\\n');
  if(low.includes('status'))return 'System online. Active workspaces: '+$('workspaceCount').textContent+'. Open tasks: '+$('taskCount').textContent+'. Pending approvals: '+$('approvalCount').textContent+'. Current focus: '+$('selectedWorkspace').textContent.replace('FOCUS: ','')+'.';
  if(low.includes('workspace'))return 'Your active workspaces are Business OS, Employment OS, Media OS and Personal OS. Select one above to change focus.';
  if(/^(hi|hello|hey|good morning|good evening)\b/.test(low))return 'Hello. JARVIS core is connected. I can manage basic tasks and explicit workspace memories. Advanced AI reasoning comes later.';
