@@ -86,7 +86,19 @@ async function loadDailyIntelligence(spaces){
 
 async function calendarRequest(action){
  const {data,error}=await supabase.functions.invoke('jarvis-google-calendar',{body:{action}});
- if(error)throw new Error(error.message||'Calendar request failed.');
+ if(error){
+  let detail=error.message||'Calendar request failed.';
+  const response=error.context;
+  if(response&&typeof response.clone==='function'){
+   try{
+    const payload=await response.clone().json();
+    if(payload?.missing?.length)detail=(payload.message||detail)+' Missing configuration: '+payload.missing.join(', ')+'.';
+    else if(payload?.message)detail=payload.message;
+    else if(payload?.error)detail=payload.error;
+   }catch(_parseError){}
+  }
+  throw new Error(detail);
+ }
  if(data?.error)throw new Error(data.message||data.error);
  return data||{};
 }
@@ -134,11 +146,11 @@ async function loadCalendarPanel(){
    $('calendarEvents').innerHTML='<div class="intel-empty">Upcoming events will appear here after JARVIS is connected.</div>';
   }
  }catch(err){
-  status.textContent='JARVIS WEBSITE: SETUP REQUIRED';
-  info.textContent='Google OAuth credentials are not configured yet. Complete the Supabase and Google Cloud setup before connecting.';
+  status.textContent='JARVIS WEBSITE: SETUP INCOMPLETE';
+  info.textContent='JARVIS Calendar configuration: '+(err?.message||'Unknown connection error.');
   $('calendarConnect').textContent='CONNECT JARVIS';
   $('calendarDisconnect').classList.add('hidden');
-  $('calendarEvents').innerHTML='<div class="intel-empty">Calendar connection is waiting for Google OAuth setup.</div>';
+  $('calendarEvents').innerHTML='<div class="intel-empty">Calendar setup needs attention. Read the configuration message above.</div>';
  }
  const outcome=new URLSearchParams(window.location.search).get('calendar');
  if(outcome){
