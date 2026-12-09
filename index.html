@@ -47,7 +47,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 <div class="panel"><h2 class="section-title">RECENT ACTIVITY</h2><div id="activity"><span class="muted">Awaiting system data…</span></div></div>
 <div class="panel"><h2 class="section-title">JARVIS CORE</h2><p>Command Deck connection established. Workspace navigation and live operational summaries are active.</p><p class="muted" id="selectedWorkspace">FOCUS: PERSONAL OS</p><button class="action" id="refresh">REFRESH SYSTEM</button> <button class="action" id="signOut">SIGN OUT</button><p class="muted" style="margin-top:18px">Voice control, assistant conversation and approval actions are scheduled for subsequent development stages.</p></div>
 </div>
-<div class="panel chat-panel"><h2 class="section-title">JARVIS AI BRAIN</h2><p class="muted">Gemini 3.8 Flash · Reasoning chat · Existing JARVIS commands remain active</p><p class="muted" id="aiBrainStatus">AI BRAIN: CHECKING SETUP…</p><div class="intel-item"><strong>SAFE MODE — READ BEFORE CHATTING</strong><span>Only the single message you type now is sent to Gemini. Previous chat messages, saved memories, tasks, Calendar events and workspace records are not sent. Do not type personal, financial, medical, confidential, customer, vehicle or credential details. Google may use unpaid-tier prompts and replies to improve products, and human reviewers may process them. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Google AI data terms ↗</a></span></div><div id="chatLog" class="chat-log"><span class="muted">Initializing secure conversation…</span></div><form id="chatForm" class="chat-compose"><input id="chatInput" autocomplete="off" placeholder="Talk to JARVIS… (try: explain, plan, brainstorm)" aria-label="Message JARVIS"><button class="action" id="chatSend" type="submit">SEND</button></form><p class="muted" id="chatStatus">Conversation is private to your JARVIS account.</p></div>
+<div class="panel chat-panel"><h2 class="section-title">JARVIS AI BRAIN</h2><p class="muted">Gemini 3.8 Flash · Reasoning chat · Existing JARVIS commands remain active</p><p class="muted" id="aiBrainStatus">AI BRAIN: CHECKING SETUP…</p><div class="intel-item"><strong>MEMORY-AWARE SAFE MODE — READ BEFORE CHATTING</strong><span>Gemini receives your current message and may receive up to five relevant, explicitly saved, non-sensitive memories from the selected workspace. Previous chat history, tasks, Calendar events, files and other workspace records are not sent. A server-side filter excludes known sensitive content. Do not type personal, financial, medical, confidential, customer, vehicle or credential details. Google may use unpaid-tier prompts and replies to improve products, and human reviewers may process them. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Google AI data terms ↗</a></span></div><div id="chatLog" class="chat-log"><span class="muted">Initializing secure conversation…</span></div><form id="chatForm" class="chat-compose"><input id="chatInput" autocomplete="off" placeholder="Talk to JARVIS… (try: explain, plan, brainstorm)" aria-label="Message JARVIS"><button class="action" id="chatSend" type="submit">SEND</button></form><p class="muted" id="chatStatus">Conversation is private to your JARVIS account.</p></div>
 </section>
 </main>
 <footer>J.A.R.V.I.S. CORE · PRIVATE COMMAND SYSTEM · BUILD 0.1</footer>
@@ -263,9 +263,12 @@ async function checkJarvisAIStatus(){
  try{
   const {data,error}=await supabase.functions.invoke('jarvis-ai',{body:{action:'status'}});
   if(error)throw error;
-  if(data?.configured){
-   badge.textContent='AI BRAIN: KEY DETECTED · LIVE TEST ON SEND';
-   $('chatStatus').textContent='Gemini API key detected. A live model response is verified when you send a general question. Only that current message is sent.';
+  if(data?.configured && data?.privacy_mode==='approved_non_sensitive_memories_only'){
+   badge.textContent='AI BRAIN: READY · GEMINI 3.8 FLASH · MEMORY-AWARE SAFE MODE';
+   $('chatStatus').textContent='Gemini configured · current message plus relevant explicitly saved non-sensitive memories only. No chat history, tasks or Calendar data is sent.';
+  }else if(data?.configured){
+   badge.textContent='AI BRAIN: CONFIGURED · PRIVACY MODE NEEDS UPDATE';
+   $('chatStatus').textContent='Gemini is configured, but its memory-sharing mode could not be verified. Do not send messages until the status is corrected.';
   }else{
    badge.textContent='AI BRAIN: API KEY REQUIRED';
    $('chatStatus').textContent='Add GEMINI_API_KEY in Supabase Edge Function Secrets to activate Gemini. The AI key stays server-side.';
@@ -284,7 +287,7 @@ async function askJarvisAI(message){
  const startedAt=Date.now();
  try{
   const {data,error}=await supabase.functions.invoke('jarvis-ai',{
-   body:{action:'chat',message},
+   body:{action:'chat',message,workspace_id:currentWorkspace},
    timeout:90000
   });
   if(error){
@@ -300,6 +303,8 @@ async function askJarvisAI(message){
   }
   if(data?.error)throw new Error(data.error);
   if(!data?.answer)throw new Error('Gemini returned no answer. Try rephrasing your message.');
+  const memoryCount=Number(data.memory_count||0);
+  lastReplyEngine='GEMINI 3.8 FLASH · MEMORY-AWARE SAFE MODE · '+memoryCount+' SAVED MEMORIES';
   return data.answer;
  }finally{
   clearTimeout(slowNotice);
