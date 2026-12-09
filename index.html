@@ -65,6 +65,15 @@ main.tactical-main{max-width:1680px;margin:auto;padding:18px 24px 24px;display:g
 @media(max-width:760px){.tactical-header{height:auto;min-height:66px;padding:12px 14px;flex-wrap:wrap;gap:9px}.topright{gap:10px;font-size:9px}.topright .session-tag{display:none}main.tactical-main{display:flex;flex-direction:column;padding:12px;gap:12px}.center{order:-1;min-height:0;width:100%}.stage{height:390px;width:min(100%,480px)}.rail.left,.rail.right{display:flex;width:100%}.hud-footer{margin:0 12px;flex-direction:column}}
 @media(max-width:480px){.brand{font-size:10px;letter-spacing:.12em}.brand-sub{font-size:7px}.hud-time{min-width:auto;font-size:10px}.topright span:first-child{display:none}.stage{height:330px}.bot{width:50%;height:58%}.reactor-readout{font-size:7px}.reactor-readout strong{font-size:9px}.counter-grid{gap:4px}.counter{padding:8px 4px}.counter strong{font-size:17px}.counter span{font-size:7px}.chat-compose{gap:4px}.chat-compose .action{padding:8px 7px;font-size:8px}.console-chip{white-space:normal;text-align:right}.voice-directive-row{gap:5px}.voice-button{padding:7px}}
 
+
+/* Anchor the CSS mascot as the dominant central object; keep status labels overlaid. */
+.reactor3d-wrap{display:block}
+.bot{position:absolute;left:26.5%;top:18%;width:47%;height:61%}
+.stage-core{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap;color:#eff1e7;font:600 11px var(--mono);letter-spacing:.16em;text-shadow:0 0 12px #d7ff3555}
+.stage-core small{font:8px var(--mono);color:var(--muted);margin-top:4px;letter-spacing:.12em}
+.stage-core i{font:8px var(--mono);font-style:normal;color:var(--acid);margin-top:5px;letter-spacing:.1em}
+.reactor-fallback{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font:8px var(--mono);color:var(--muted)}
+
 </style>
 </head>
 <body>
