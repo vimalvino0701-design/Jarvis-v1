@@ -49,7 +49,7 @@ main.tactical-main{max-width:1680px;margin:auto;padding:18px 24px 24px;display:g
 .coreactions{display:flex;gap:9px;z-index:3;justify-content:center;flex-wrap:wrap;margin-top:-6px}.btn,.action{background:#151b11;border:1px solid #586b2b;color:var(--acid);padding:10px 15px;font:10px var(--mono);letter-spacing:.13em;cursor:pointer;transition:.2s;border-radius:0}.btn:hover,.btn.active,.action:hover{background:var(--acid);color:#11160b;box-shadow:0 0 20px #d7ff3540}.btn.secondary,.action.secondary{border-color:#485047;color:#d3dbce;background:#121713}button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.45)}
 .reactor-status-line{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #343b32;border-bottom:1px solid #343b32;padding:9px 4px;margin-top:12px;font:9px var(--mono);letter-spacing:.1em;color:var(--muted)}.reactor-status-line strong{color:var(--acid);font-weight:500}.plasma-brain-status{width:100%;font:9px var(--mono);color:var(--acid);letter-spacing:.09em;margin-top:8px;text-align:center;line-height:1.6}
 .hud-chat-panel{margin-top:14px;width:100%}.hud-chat-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:5px 0 10px}.hud-chat-heading strong{font:600 12px var(--mono);color:#edf1e7;letter-spacing:.1em}.hud-chat-heading p{font-size:10px;margin:5px 0 0;color:var(--muted)}.console-chip{font:8px var(--mono);color:var(--acid);border:1px solid #46542c;padding:5px 7px;white-space:nowrap}
-.directive-mode-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.directive-mode{border:1px solid #414a39;background:#171d17;color:#b8c1b4;padding:7px 9px;font:9px var(--mono);letter-spacing:.08em;cursor:pointer}.directive-mode:hover,.directive-mode.active{border-color:var(--acid);color:var(--acid);background:#20271b}
+.ai-mode-switch{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0 8px;padding:7px;background:#0b100c;border:1px solid #313a2d}.ai-mode-option{border:1px solid #414a39;background:#171d17;color:#aeb7a8;padding:8px 12px;font:9px var(--mono);letter-spacing:.09em;cursor:pointer}.ai-mode-option:hover,.ai-mode-option.active{border-color:var(--acid);background:#20271b;color:var(--acid);box-shadow:inset 2px 0 var(--acid)}.ai-mode-caption{margin-left:auto;color:var(--muted);font:8px var(--mono);letter-spacing:.1em}.directive-mode-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.directive-mode{border:1px solid #414a39;background:#171d17;color:#b8c1b4;padding:7px 9px;font:9px var(--mono);letter-spacing:.08em;cursor:pointer}.directive-mode:hover,.directive-mode.active{border-color:var(--acid);color:var(--acid);background:#20271b}
 .ai-output-stage{background:#090d0b;border:1px solid #313a2d;min-height:140px;max-height:260px;overflow:auto;padding:12px}.ai-output-head{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font:9px var(--mono);letter-spacing:.12em;border-bottom:1px solid #29302a;padding-bottom:8px}#aiOutputState{color:var(--acid)}.ai-output-directive{color:#a4ad9b;font:10px var(--mono);margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}.ai-output-text{color:#edf1e7;font-size:12px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .hud-privacy{background:#161b14;border:1px solid #3a4231;padding:10px;margin-top:9px}.hud-privacy strong{display:block;color:var(--acid);font:9px var(--mono);letter-spacing:.1em;margin-bottom:5px}.hud-privacy span{display:block;color:#aeb7a8;font-size:9px;line-height:1.55}.hud-privacy a{color:var(--acid);white-space:nowrap}
 .voice-directive-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0}.voice-language-label{font:8px var(--mono);color:var(--muted);letter-spacing:.08em}.voice-language{background:#0d120e;color:#dbe2d5;border:1px solid #414b38;padding:8px 7px;font:9px var(--mono)}.voice-button{background:#1a2115;border:1px solid #4c5c30;color:#d6e2c5;padding:8px 10px;font:9px var(--mono);letter-spacing:.07em;cursor:pointer}.voice-button:hover,.voice-button.is-listening{background:#28351a;border-color:var(--acid);color:var(--acid)}.voice-mic-icon{color:var(--acid);margin-right:4px}.voice-state{font:8px var(--mono);color:var(--muted)}
@@ -168,13 +168,18 @@ main.tactical-main{max-width:1680px;margin:auto;padding:18px 24px 24px;display:g
      <div class="reactor-readout reactor-readout-bottom-left">POWER CELL<strong>OPTIMAL</strong><small>SAFE MODE</small></div><div class="reactor-readout reactor-readout-bottom-right">LINK STATUS<strong>ENCRYPTED</strong><small>OWNER SESSION</small></div>
      <div class="stage-core reactor-core-label"><span>J.A.R.V.I.S.</span><small>PERSONAL AI SYSTEM</small><i>TACTICAL CORE ONLINE</i></div><div class="reactor-fallback" id="reactor3dFallback" hidden>CSS TACTICAL CORE ACTIVE</div>
     </div></div>
-    <div class="coreactions"><button class="btn" id="aiCoreButton" type="button" aria-label="Open JARVIS AI console">OPEN AI CONSOLE ↗</button><button class="btn secondary self-build-button" id="selfBuildButton" type="button" aria-label="Open JARVIS self-build mode">SELF-BUILD ↗</button></div>
+    <div class="coreactions"><button class="btn" id="aiCoreButton" type="button" aria-label="Open JARVIS command interface">OPEN J.A.R.V.I.S. ↗</button></div>
     <div class="reactor-status-line"><span>INTELLIGENCE SYSTEM</span><strong id="reactorStatus">TACTICAL CORE READY</strong><span>USER CONTROLLED</span></div>
     <div id="aiBrainStatus" class="plasma-brain-status">AI BRAIN: CHECKING SETUP…</div>
     <button class="hidden" id="aiCoreButtonLegacy" type="button" aria-hidden="true" tabindex="-1">LEGACY CORE CONTROL</button><span class="hidden" id="aiBrainStatusLegacy">AI BRAIN STATUS</span>
     <section class="section hud-panel hud-chat-panel hud-directive-console" id="aiConsole">
      <div class="hud-panel-heading"><span>06 / DIRECTIVE CONTROL SURFACE</span><span class="hud-live">● SECURE COMMAND CHANNEL</span><button class="ai-console-close" id="aiConsoleClose" type="button" aria-label="Close AI console">×</button></div>
-     <div class="hud-chat-heading"><div><strong>ISSUE A DIRECTIVE</strong><p class="muted">Command · Analyze · Plan · Create · Recall</p></div><span class="console-chip" id="aiModeChip">GEMINI 3.8 FLASH · LIVE STREAM</span></div>
+     <div class="ai-mode-switch" role="group" aria-label="JARVIS operating mode">
+      <button type="button" class="ai-mode-option active" data-ai-mode="chat" aria-pressed="true">◉ ASSISTANT</button>
+      <button type="button" class="ai-mode-option" data-ai-mode="build" aria-pressed="false">⚙ SELF-BUILD</button>
+      <span class="ai-mode-caption">SELECT OPERATING MODE</span>
+     </div>
+     <div class="hud-chat-heading"><div><strong id="aiConsoleTitle">JARVIS ASSISTANT</strong><p class="muted" id="aiConsoleDescription">Command · Analyze · Plan · Create · Recall</p></div><span class="console-chip" id="aiModeChip">GEMINI 3.8 FLASH · LIVE STREAM</span></div>
      <div class="directive-mode-row" id="directiveModes"><button type="button" class="directive-mode" data-draft="status">SYSTEM STATUS</button><button type="button" class="directive-mode" data-draft="Plan the next development stage for JARVIS.">PLAN</button><button type="button" class="directive-mode" data-draft="Analyze the current JARVIS system and identify the highest-impact improvement.">ANALYZE</button><button type="button" class="directive-mode" data-draft="Give me a concise operational briefing.">BRIEFING</button></div>
      <div id="chatLog" class="ai-output-stage" aria-live="polite" aria-atomic="false"><div class="ai-output-head"><span>JARVIS OUTPUT</span><span id="aiOutputState">SYSTEM READY</span></div><div class="ai-output-directive" id="aiOutputDirective">NO DIRECTIVE ISSUED</div><div class="ai-output-text" id="aiOutputText">Command channel established. Select a quick directive or enter your own instruction.</div></div>
      <div class="intel-item hud-privacy"><strong>MEMORY-AWARE SAFE MODE</strong><span>Gemini receives your current directive and may receive up to five relevant, explicitly saved, non-sensitive memories from the selected workspace. Previous chat history, tasks, Calendar events, files and other workspace records are not sent. Do not enter confidential or sensitive information. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">GOOGLE AI DATA TERMS ↗</a></span></div>
@@ -1062,8 +1067,7 @@ $('chatForm').addEventListener('submit',async e=>{
 
 document.querySelectorAll('[data-draft]').forEach(button=>{
  button.addEventListener('click',()=>{
-  currentAIMode='chat';
-  $('aiModeChip').textContent='GEMINI 3.8 FLASH · LIVE STREAM';
+  setAIMode('chat');
   const input=$('chatInput');
   input.value=button.dataset.draft||'';
   document.body.classList.add('ai-console-open');
@@ -1249,22 +1253,35 @@ function updateHudClock(){
 }
 updateHudClock();
 setInterval(updateHudClock,1000);
-function openAIConsole(mode='chat'){
-  currentAIMode=mode;
-  document.body.classList.add('ai-console-open');
-  const isBuild=mode==='build';
+function setAIMode(mode){
+  currentAIMode=mode==='build'?'build':'chat';
+  const isBuild=currentAIMode==='build';
   $('aiModeChip').textContent=isBuild?'SELF-BUILD MODE · GEMINI 3.8 FLASH':'GEMINI 3.8 FLASH · LIVE STREAM';
-  $('chatInput').placeholder=isBuild?'Describe the next capability JARVIS should build…':'Enter command or directive · press Enter to transmit…';
-  $('chatStatus').textContent=isBuild?'Self-Build is ready. Describe one JARVIS feature to design and generate. Generated changes remain drafts.':'AI console focused. Enter a directive for JARVIS.';
-  if(isBuild){
-   $('aiOutputDirective').textContent='SELF-BUILD MODE / AWAITING BUILD BRIEF';
-   $('aiOutputText').textContent='JARVIS can turn a feature brief into an implementation package with files, code, validation and release steps. No production files are changed by this mode.';
-   setAiOutputState('SELF-BUILD READY');
-  }
+  $('chatInput').placeholder=isBuild?'Describe the next capability JARVIS should build…':'Enter a directive for JARVIS…';
+  $('aiConsoleTitle').textContent=isBuild?'JARVIS SELF-BUILDER':'JARVIS ASSISTANT';
+  $('aiConsoleDescription').textContent=isBuild?'Architecture · Files · Code · Validation · Release':'Command · Analyze · Plan · Create · Recall';
+  $('directiveModes').hidden=isBuild;
+  document.querySelectorAll('[data-ai-mode]').forEach(button=>{
+   const active=button.dataset.aiMode===currentAIMode;
+   button.classList.toggle('active',active);
+   button.setAttribute('aria-pressed',String(active));
+  });
+  $('chatStatus').textContent=isBuild?'Self-Build mode ready. Describe one feature JARVIS should design and generate. All changes remain drafts.':'Assistant mode ready. Give JARVIS a command, question or instruction.';
+  $('aiOutputDirective').textContent=isBuild?'SELF-BUILD MODE / AWAITING BUILD BRIEF':'JARVIS ASSISTANT / AWAITING DIRECTIVE';
+  $('aiOutputText').textContent=isBuild
+   ?'JARVIS will turn your feature brief into an implementation package: architecture, files, code, validation and release steps. No production files are changed.'
+   :'JARVIS is ready for your instructions. Switch to Self-Build inside this same console whenever you want an engineering package.';
+  setAiOutputState(isBuild?'SELF-BUILD READY':'ASSISTANT READY');
+ }
+ function openAIConsole(mode='chat'){
+  setAIMode(mode);
+  document.body.classList.add('ai-console-open');
   $('chatInput')?.focus({preventScroll:true});
  }
  $('aiCoreButton')?.addEventListener('click',()=>openAIConsole('chat'));
- $('selfBuildButton')?.addEventListener('click',()=>openAIConsole('build'));
+ document.querySelectorAll('[data-ai-mode]').forEach(button=>{
+  button.addEventListener('click',()=>setAIMode(button.dataset.aiMode));
+ });
  $('aiConsoleClose')?.addEventListener('click',(event)=>{
   event.stopPropagation();
   document.body.classList.remove('ai-console-open');
