@@ -285,6 +285,24 @@ body{
 #speakOutputBtn{border-color:#936dd0;color:#d7c4ff;background:linear-gradient(120deg,#242050,#3b1c50)}
 #stopSpeechBtn{border-color:#9d5e73;color:#ffc0d1;background:linear-gradient(120deg,#351927,#28152b)}
 @media(max-width:480px){#speakOutputBtn,#stopSpeechBtn{flex:1}}
+
+/* Durable event bus and runtime telemetry */
+.runtime-state-line{display:flex;align-items:center;gap:11px;padding:11px;border:1px solid #194b68;border-radius:6px;background:linear-gradient(100deg,#061a2a,#071421)}
+.runtime-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#68e4b2;box-shadow:0 0 10px currentColor}
+.runtime-indicator.is-thinking,.runtime-indicator.is-listening{background:#69dfff;color:#69dfff}
+.runtime-indicator.is-executing,.runtime-indicator.is-monitoring{background:#b18aff;color:#b18aff}
+.runtime-indicator.is-awaiting_approval{background:#f2b85b;color:#f2b85b}
+.runtime-indicator.is-error,.runtime-indicator.is-offline{background:#ff8585;color:#ff8585}
+.runtime-state-copy{min-width:0;flex:1}.runtime-state-copy strong{display:block;color:#e2f7ff;font-size:11px;letter-spacing:.12em}.runtime-state-copy span{display:block;color:#7198b4;font-size:9px;line-height:1.45;margin-top:3px}
+.runtime-events{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto;margin-top:9px}
+.runtime-event{padding:8px 9px;border:1px solid #153b53;border-radius:5px;background:#061725}
+.runtime-event strong{display:block;font-size:10px;color:#cfeafa;font-weight:600}
+.runtime-event span{display:block;font-size:8px;color:#6994ae;letter-spacing:.08em;margin-top:2px}
+.runtime-event time{display:block;font-size:8px;color:#527a95;margin-top:3px}
+.runtime-empty{padding:8px 0;color:#62839a;font-size:9px}
+.runtime-bus-meta{display:flex;justify-content:space-between;gap:10px;margin-top:9px;padding-top:8px;border-top:1px solid #153850;font-size:8px;color:#64869d;letter-spacing:.08em}
+.runtime-bus-meta strong{color:#a4cfe2;font-size:9px}
+
 </style>
 </head>
 <body>
@@ -404,8 +422,16 @@ body{
   </div>
 
   <aside class="hud-right">
+   <section class="hud-panel hud-runtime-panel" id="runtimePanel">
+     <div class="hud-panel-heading"><span>07 / ORCHESTRATION BUS</span><span class="hud-live" id="runtimeStreamStatus">● STARTING</span></div>
+     <div class="runtime-state-line"><span class="runtime-indicator" id="runtimeIndicator"></span><div class="runtime-state-copy"><strong id="runtimeStateLabel">INITIALIZING</strong><span id="runtimeStateDetail">Loading persisted runtime state…</span></div></div>
+     <div class="runtime-bus-meta"><span>WORKSPACE EVENT LEDGER</span><strong id="runtimeEventCount">0 EVENTS</strong></div>
+     <div class="runtime-events" id="runtimeEvents"><div class="runtime-empty">Waiting for the first backend event…</div></div>
+    </section>
+
+
    <section class="hud-panel hud-calendar-panel" id="calendarPanel">
-    <div class="hud-panel-heading"><span>07 / CALENDAR LINK</span><span class="hud-live">● GOOGLE</span></div>
+    <div class="hud-panel-heading"><span>08 / CALENDAR LINK</span><span class="hud-live">● GOOGLE</span></div>
     <div class="calendar-identity"><span class="calendar-glyph">▦</span><div><strong>GOOGLE CALENDAR</strong><small>SECURE EXTERNAL CONNECTION</small></div></div>
     <p class="muted">JARVIS uses its own secure Google connection. ChatGPT's Calendar connection is separate.</p>
     <p class="calendar-status" id="calendarJarvisStatus">JARVIS WEBSITE: CHECKING CONNECTION…</p>
@@ -416,7 +442,7 @@ body{
    </section>
 
    <section class="hud-panel hud-control-panel">
-    <div class="hud-panel-heading"><span>08 / COMMAND CONTROLS</span><span class="hud-muted-tag">OWNER ACCESS</span></div>
+    <div class="hud-panel-heading"><span>09 / COMMAND CONTROLS</span><span class="hud-muted-tag">OWNER ACCESS</span></div>
     <div class="control-status"><span class="pulse-dot"></span> COMMAND DECK LINKED</div>
     <p class="muted">Workspace navigation and live operational summaries are active.</p>
     <button class="action hud-wide-action" id="refresh">REFRESH SYSTEM</button>
@@ -450,17 +476,95 @@ let lastReplyEngine='LOCAL COMMAND ENGINE';
 let pendingApprovalCount=0;
 let currentReactorState='idle';
 let reactorController=null;
-function setReactorState(state){
- const allowed=['idle','listening','thinking','responding','executing','approval','error'];
+let runtimeChannel=null;
+let runtimeChannelWorkspace=null;
+let runtimeTransitionQueue=Promise.resolve();
+let runtimePersistedState='idle';
+const runtimeStateDetails={
+ offline:'The JARVIS core connection is offline.',
+ idle:'Core ready. Awaiting the next owner directive.',
+ listening:'Voice input is being captured.',
+ thinking:'JARVIS is classifying the request and planning the next step.',
+ awaiting_approval:'An action is paused until the owner approves it.',
+ executing:'A deterministic command or approved action is running.',
+ monitoring:'JARVIS is monitoring an active operation.',
+ responding:'JARVIS is preparing or streaming a response.',
+ error:'The latest operation failed and needs attention.'
+};
+function databaseRuntimeState(state){return state==='approval'?'awaiting_approval':state;}
+function renderRuntimeState(state,detail){
+ const label=$('runtimeStateLabel'),description=$('runtimeStateDetail'),indicator=$('runtimeIndicator');
+ const normalized=String(state||'idle');
+ if(label)label.textContent=normalized==='awaiting_approval'?'APPROVAL REQUIRED':normalized.replace(/_/g,' ').toUpperCase();
+ if(description)description.textContent=detail||runtimeStateDetails[normalized]||'JARVIS runtime state';
+ if(indicator)indicator.className='runtime-indicator is-'+normalized;
+}
+function persistRuntimeState(state){
+ const workspaceId=currentWorkspace,userId=currentUser?.id;
+ if(!workspaceId||!userId)return Promise.resolve();
+ const target=databaseRuntimeState(state),detail=runtimeStateDetails[target]||'JARVIS runtime state';
+ runtimeTransitionQueue=runtimeTransitionQueue.catch(()=>{}).then(async()=>{
+  if(workspaceId!==currentWorkspace||userId!==currentUser?.id)return;
+  const {data,error}=await supabase.rpc('transition_jarvis_state',{p_workspace_id:workspaceId,p_to_state:target,p_detail:detail});
+  if(error){console.warn('JARVIS runtime state sync failed:',error.message);const stream=$('runtimeStreamStatus');if(stream)stream.textContent='● STATE SYNC WARNING';return;}
+  runtimePersistedState=data?.state||target;renderRuntimeState(runtimePersistedState,data?.detail);
+ });
+ return runtimeTransitionQueue;
+}
+function stopRuntimeFeed(){
+ if(runtimeChannel){supabase.removeChannel(runtimeChannel);runtimeChannel=null;}
+ runtimeChannelWorkspace=null;
+}
+function renderRuntimeEvents(rows){
+ const target=$('runtimeEvents'),count=$('runtimeEventCount');if(!target)return;
+ const events=rows||[];if(count)count.textContent=events.length+' EVENTS';
+ if(!events.length){target.innerHTML='<div class="runtime-empty">No runtime events recorded yet.</div>';return;}
+ target.innerHTML=events.map(event=>{
+  const when=event.created_at?new Date(event.created_at).toLocaleString([], {month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'TIME UNKNOWN';
+  return '<div class="runtime-event"><strong>'+safe(event.summary||'System event')+'</strong><span>'+safe(String(event.event_type||'event').replace(/[._]/g,' ').toUpperCase())+'</span><time>'+safe(when)+'</time></div>';
+ }).join('');
+}
+async function loadRuntimeEvents(workspaceId=currentWorkspace){
+ if(!workspaceId)return;
+ const {data,error}=await supabase.from('jarvis_events').select('id,event_type,summary,payload,created_at').eq('workspace_id',workspaceId).order('created_at',{ascending:false}).limit(12);
+ if(error){console.warn('JARVIS event feed unavailable:',error.message);const target=$('runtimeEvents');if(target)target.innerHTML='<div class="runtime-empty">Event feed unavailable: '+safe(error.message)+'</div>';return;}
+ if(workspaceId===currentWorkspace)renderRuntimeEvents(data||[]);
+}
+async function connectRuntimeFeed(workspaceId){
+ if(!workspaceId)return;if(runtimeChannel&&runtimeChannelWorkspace===workspaceId)return;
+ stopRuntimeFeed();runtimeChannelWorkspace=workspaceId;
+ runtimeChannel=supabase.channel('jarvis-runtime-'+workspaceId)
+  .on('postgres_changes',{event:'INSERT',schema:'public',table:'jarvis_events',filter:'workspace_id=eq.'+workspaceId},async()=>{
+   if(workspaceId===currentWorkspace)await loadRuntimeEvents(workspaceId);
+  })
+  .subscribe(status=>{
+   if(workspaceId!==currentWorkspace)return;
+   const stream=$('runtimeStreamStatus');
+   if(stream)stream.textContent=status==='SUBSCRIBED'?'● LIVE EVENT STREAM':status==='CHANNEL_ERROR'?'● STREAM ERROR':status==='TIMED_OUT'?'● RECONNECTING':'● CONNECTING';
+  });
+}
+async function loadRuntimeLayer(){
+ const workspaceId=currentWorkspace,userId=currentUser?.id;if(!workspaceId||!userId)return;
+ const {data,error}=await supabase.from('jarvis_runtime_state').select('state,detail,updated_at').eq('user_id',userId).eq('workspace_id',workspaceId).maybeSingle();
+ if(error){const stream=$('runtimeStreamStatus');if(stream)stream.textContent='● STATE UNAVAILABLE';renderRuntimeState('error','Runtime state could not be loaded.');console.warn('JARVIS runtime state read failed:',error.message);}
+ else if(data){runtimePersistedState=data.state;const uiState=data.state==='awaiting_approval'?'approval':data.state;setReactorState(uiState,false);renderRuntimeState(data.state,data.detail);}
+ else{await persistRuntimeState('idle');}
+ await loadRuntimeEvents(workspaceId);await connectRuntimeFeed(workspaceId);
+}
+function setReactorState(state,persist=true){
+ const allowed=['offline','idle','listening','thinking','responding','executing','monitoring','approval','error'];
+ const previous=currentReactorState;
  currentReactorState=allowed.includes(state)?state:'idle';
  const wrap=$('reactor3dWrap');
  if(wrap)wrap.dataset.mode=currentReactorState;
- const labels={idle:'STANDBY',listening:'INPUT RECEIVED',thinking:'REASONING',responding:'RESPONDING',executing:'EXECUTING',approval:'APPROVAL REQUIRED',error:'SYSTEM ALERT'};
+ const labels={offline:'OFFLINE',idle:'STANDBY',listening:'INPUT RECEIVED',thinking:'REASONING',responding:'RESPONDING',executing:'EXECUTING',monitoring:'MONITORING',approval:'APPROVAL REQUIRED',error:'SYSTEM ALERT'};
  const label=$('reactorModeLabel');
  if(label)label.textContent=labels[currentReactorState];
  const status=$('reactorStatus');
  if(status)status.textContent=labels[currentReactorState]+' · 3D REACTOR';
  if(reactorController)reactorController.setState(currentReactorState);
+ renderRuntimeState(databaseRuntimeState(currentReactorState),runtimeStateDetails[databaseRuntimeState(currentReactorState)]);
+ if(persist&&previous!==currentReactorState)persistRuntimeState(currentReactorState);
 }
 function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -626,12 +730,13 @@ async function loadDeck(){
  $('approvalCount').textContent=pendingApprovalCount;
  if(currentReactorState==='idle'||currentReactorState==='approval')setReactorState(pendingApprovalCount>0?'approval':'idle');
  $('workspaces').innerHTML=spaces.map((w,i)=>'<button class="panel workspace '+(currentWorkspace===w.id?'active':'')+'" data-id="'+safe(w.id)+'"><strong>'+safe(w.name)+'</strong><span>'+safe((w.slug||'workspace').toUpperCase())+' · ACTIVE</span></button>').join('');
- document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;activeThreadId=null;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase();loadChatThread()}));
+ document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;activeThreadId=null;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase();stopRuntimeFeed();loadChatThread().then(loadRuntimeLayer)}));
  const events=d.recent_activity||d.activity||[];
  $('activity').innerHTML=events.length?events.map(e=>'<div class="activity">'+safe(e.summary||e.description||e.event_type||e.action||'System activity')+' <span class="muted">'+safe(e.created_at?new Date(e.created_at).toLocaleString():'')+'</span></div>').join(''):'<span class="muted">No activity recorded yet.</span>';
  $('connection').textContent='● CORE CONNECTED';
  await loadDailyIntelligence(spaces);
  await loadChatThread();
+ await loadRuntimeLayer();
  await loadCalendarPanel();
 }
 
@@ -1083,7 +1188,7 @@ $('chatForm').addEventListener('submit',async e=>{
   if(!activeThreadId||!currentUser){$('chatStatus').textContent='JARVIS chat could not initialize. Select a workspace, wait for Connected, and retry.';return;}
  }
  input.value='';$('chatSend').disabled=true;$('chatStatus').textContent='JARVIS is processing…';
- setReactorState('listening');
+ setReactorState('thinking');
  try{
   await saveChatMessage('user',message);
   appendChatBubble('user',message);
