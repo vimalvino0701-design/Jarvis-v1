@@ -214,6 +214,23 @@ body{
  .ai-orb:before,.ai-orb:after,.orb-ring-a,.orb-ring-b,.orb-ring-c,.stage-orbit-one,.stage-orbit-two,.stage-orbit-three,.stage-core:before,.stage-core:after{animation:none!important}
 }
 
+/* Interactive WebGL holographic reactor */
+.hud-stage-visual{isolation:isolate}
+.hud-stage-visual>.stage-grid{z-index:0;opacity:.22}
+.reactor-3d-wrap{position:absolute;z-index:1;inset:0;display:block;overflow:hidden;touch-action:pan-y}
+#reactor3dCanvas{display:block;width:100%;height:100%;outline:none}
+.reactor-core-label{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;min-width:260px;min-height:0;text-align:center}
+.reactor-core-label:before,.reactor-core-label:after{display:none!important}
+.reactor-core-label span{font-size:18px;letter-spacing:.18em;color:#f4feff;text-shadow:0 0 8px #fff,0 0 22px #49e8ff,0 0 42px #9c72ff}
+.reactor-core-label small{font-size:8px;color:#cff7ff;text-shadow:0 0 12px #5cdfff}
+.reactor-core-label i{font-size:8px;margin-top:42px;color:#8ffff0;text-shadow:0 0 12px #69fbd1}
+.reactor-3d-hint{position:absolute;z-index:4;left:0;right:0;bottom:35px;text-align:center;font-size:8px;letter-spacing:.14em;color:#81c7ec;text-shadow:0 0 9px #1d8bc5;pointer-events:none}
+.reactor-fallback{position:absolute;z-index:5;bottom:7px;left:0;right:0;text-align:center;color:#ffcb86;font-size:8px;letter-spacing:.12em}
+.reactor-3d-wrap.is-fallback #reactor3dCanvas{display:none}
+.reactor-3d-wrap.is-fallback .reactor-core-label{display:flex;align-items:center;justify-content:center;flex-direction:column;width:190px;height:190px;min-width:0;border-radius:50%;border:1px solid #69eaff;background:radial-gradient(circle at 35% 25%,#aaf8ff 0,#2d9ccc 8%,#174d9e 31%,#2c1b71 60%,#06132d 78%);box-shadow:inset -22px -18px 34px #010819aa,inset 7px 5px 17px #d8ffff55,0 0 25px #43d9ff99,0 0 60px #9c72ff66;animation:coreBreath 4.8s ease-in-out infinite}
+.reactor-3d-wrap.is-fallback .reactor-core-label span{margin-top:0}
+.reactor-3d-wrap.is-fallback .reactor-core-label i{margin-top:12px}
+@media(max-width:480px){.reactor-core-label{min-width:220px}.reactor-core-label span{font-size:15px}.reactor-3d-hint{font-size:7px}}
 </style>
 </head>
 <body>
@@ -278,14 +295,18 @@ body{
    <section class="hud-panel hud-center-stage">
     <div class="hud-panel-heading"><span>04 / COMMAND ENVIRONMENT</span><span class="hud-live">● CORE LINK ACTIVE</span></div>
     <div class="hud-stage-visual">
-     <div class="stage-crosshair"></div><div class="stage-orbit stage-orbit-one"></div><div class="stage-orbit stage-orbit-two"></div><div class="stage-orbit stage-orbit-three"></div>
      <div class="stage-grid"></div>
-     <div class="stage-core"><span>J.A.R.V.I.S.</span><small>PERSONAL AI SYSTEM</small><i>AWAITING DIRECTIVE</i></div>
+     <div class="reactor-3d-wrap" id="reactor3dWrap">
+      <canvas id="reactor3dCanvas" aria-label="Interactive three dimensional JARVIS holographic energy reactor"></canvas>
+      <div class="stage-core reactor-core-label"><span>J.A.R.V.I.S.</span><small>PERSONAL AI SYSTEM</small><i>3D REACTOR INITIALIZING</i></div>
+      <div class="reactor-3d-hint">MOVE POINTER TO ROTATE · LIVE WEBGL REACTOR</div>
+      <div class="reactor-fallback" id="reactor3dFallback" hidden>WEBGL NOT AVAILABLE · USING LIGHTWEIGHT HOLOGRAM</div>
+     </div>
      <div class="stage-coordinate stage-coordinate-left">NEURAL NETWORK<br><b>ACTIVE</b></div>
      <div class="stage-coordinate stage-coordinate-right">SECURE SESSION<br><b>AUTHENTICATED</b></div>
      <div class="stage-bottom-line">COMMAND CHANNEL ESTABLISHED <span>◆</span> SAFE EXECUTION MODE</div>
     </div>
-    <div class="hud-stage-footer"><span>INTELLIGENCE SYSTEM</span><strong>READY FOR INPUT</strong><span>USER CONTROLLED</span></div>
+    <div class="hud-stage-footer"><span>INTELLIGENCE SYSTEM</span><strong id="reactorStatus">3D ENGINE INITIALIZING</strong><span>USER CONTROLLED</span></div>
    </section>
 
    <section class="hud-panel" id="dailyPanel">
