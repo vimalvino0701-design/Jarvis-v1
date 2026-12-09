@@ -177,3 +177,39 @@ end $$;
 -- Cover the new foreign keys flagged by the first performance advisory pass.
 create index if not exists jarvis_events_actor_id_idx on public.jarvis_events(actor_id) where actor_id is not null;
 create index if not exists jarvis_runtime_state_workspace_id_idx on public.jarvis_runtime_state(workspace_id);
+
+-- Enforce legal runtime transitions even when an authenticated client writes directly.
+create or replace function private.guard_jarvis_runtime_state()
+returns trigger language plpgsql set search_path=''
+as $$
+declare v_user_id uuid := auth.uid(); v_allowed boolean := false;
+begin
+  if v_user_id is null or v_user_id is distinct from new.user_id then
+    raise exception 'Runtime state may only be changed by its owner' using errcode='42501';
+  end if;
+  if tg_op='INSERT' then
+    if new.state<>'idle' then raise exception 'A new runtime session must begin in idle state' using errcode='22023'; end if;
+    return new;
+  end if;
+  if new.user_id is distinct from old.user_id or new.workspace_id is distinct from old.workspace_id then
+    raise exception 'Runtime state ownership and workspace cannot be changed' using errcode='42501';
+  end if;
+  if new.state is not distinct from old.state then return new; end if;
+  v_allowed:=case old.state
+    when 'idle' then new.state in ('listening','thinking','monitoring','offline','error')
+    when 'listening' then new.state in ('thinking','idle','offline','error')
+    when 'thinking' then new.state in ('awaiting_approval','executing','responding','idle','offline','error')
+    when 'awaiting_approval' then new.state in ('executing','responding','idle','error','offline')
+    when 'executing' then new.state in ('thinking','monitoring','responding','idle','offline','error')
+    when 'monitoring' then new.state in ('thinking','executing','responding','idle','offline','error')
+    when 'responding' then new.state in ('idle','listening','thinking','offline','error')
+    when 'offline' then new.state in ('idle','error')
+    when 'error' then new.state in ('idle','thinking','offline')
+    else false end;
+  if not v_allowed then raise exception 'Invalid JARVIS state transition: % -> %',old.state,new.state using errcode='22023'; end if;
+  return new;
+end; $$;
+drop trigger if exists jarvis_runtime_state_guard on public.jarvis_runtime_state;
+create trigger jarvis_runtime_state_guard before insert or update of state,user_id,workspace_id
+on public.jarvis_runtime_state for each row execute function private.guard_jarvis_runtime_state();
+revoke all on function private.guard_jarvis_runtime_state() from public,anon,authenticated;
