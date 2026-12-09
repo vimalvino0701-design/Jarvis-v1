@@ -251,6 +251,13 @@ async function loadChatThread(){
   if(createError){$('chatStatus').textContent='Unable to start chat: '+createError.message;return}
   activeThreadId=newThread.id;
  }
+ // Refresh this conversation's activity timestamp so the backend can safely
+ // recover the user's last selected workspace if a client payload is incomplete.
+ const {error:touchError}=await supabase.from('assistant_threads')
+  .update({updated_at:new Date().toISOString()})
+  .eq('id',activeThreadId)
+  .eq('created_by',user.id);
+ if(touchError){$('chatStatus').textContent='Unable to activate workspace conversation: '+touchError.message;activeThreadId=null;return}
  const {data:messages,error:messagesError}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
  if(messagesError){$('chatStatus').textContent='Unable to load conversation: '+messagesError.message;return}
  renderChat(messages||[]);$('chatStatus').textContent='Connected · '+(messages||[]).length+' saved messages';
