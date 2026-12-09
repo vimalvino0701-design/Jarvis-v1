@@ -303,6 +303,67 @@ body{
 .runtime-bus-meta{display:flex;justify-content:space-between;gap:10px;margin-top:9px;padding-top:8px;border-top:1px solid #153850;font-size:8px;color:#64869d;letter-spacing:.08em}
 .runtime-bus-meta strong{color:#a4cfe2;font-size:9px}
 
+
+/* LIVING PLASMA SINGULARITY · VERTICAL DATA SPINE */
+:root{--hud-cyan:#79f7ff;--hud-violet:#b18aff;--hud-mint:#8bffd0;--hud-line:rgba(94,210,255,.28)}
+.hud-shell{max-width:1440px}
+.hud-title-row{margin:20px 2px 12px}
+.hud-metrics{display:flex;flex-direction:column;gap:0;max-width:980px;margin:12px auto 20px;padding-left:22px;border-left:1px solid rgba(91,221,255,.42);position:relative}
+.hud-metric{min-height:42px;padding:7px 10px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible;gap:12px}
+.hud-metric:after{display:none}
+.hud-metric:before{content:"";position:absolute;left:-27px;top:50%;width:9px;height:9px;border-radius:50%;background:#79f7ff;box-shadow:0 0 12px #48dfff}
+.hud-metric .label{font-size:9px;color:#81a9c2}
+.hud-metric strong{font-size:19px;color:#e7fbff}
+.hud-metric-icon{font-size:15px;color:#9b8aff}
+.hud-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0;max-width:1040px;margin:0 auto;position:relative;padding-left:28px;border-left:1px solid rgba(91,221,255,.32)}
+.hud-left,.hud-center,.hud-right{display:contents}
+.hud-panel{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:22px 12px 22px 22px!important;overflow:visible!important;border-bottom:1px solid rgba(89,173,215,.16)!important}
+.hud-panel:before{content:"";position:absolute;left:-33px;top:31px;width:9px;height:9px;border-radius:50%;background:#83edff;box-shadow:0 0 13px #4edbff}
+.hud-panel-heading{font-size:10px;color:#8dddf6;margin-bottom:15px;cursor:pointer;user-select:none}
+.hud-panel-heading:after{content:"＋";margin-left:auto;color:#77eaff;font-size:13px}
+.hud-panel.is-collapsed>.hud-panel-heading:after{content:"＋"}
+.hud-panel:not(.is-collapsed)>.hud-panel-heading:after{content:"−"}
+.hud-panel.is-collapsed>*:not(.hud-panel-heading){display:none!important}
+.hud-panel.is-collapsed{padding-bottom:12px!important}
+.hud-core-panel{display:none!important}
+.hud-center-stage{grid-row:1;min-height:580px;padding:12px 0 26px!important;border-bottom:1px solid rgba(89,173,215,.22)!important}
+.hud-center-stage:before{display:none}
+.hud-center-stage .hud-panel-heading{padding:0 20px}
+.hud-stage-visual{height:520px;min-height:420px;background:radial-gradient(ellipse at center,rgba(21,65,104,.3),rgba(2,9,20,.15) 52%,transparent 74%);overflow:visible}
+.stage-grid{opacity:.12;background-size:44px 44px}
+.stage-orbit-one,.stage-orbit-two,.stage-orbit-three{opacity:.42}
+.reactor-3d-wrap{width:min(100%,620px);height:500px;position:relative;display:grid;place-items:center;filter:drop-shadow(0 0 34px rgba(52,177,255,.18))}
+#reactor3dCanvas{width:100%;height:100%;display:block}
+.stage-core{pointer-events:none;opacity:.84}
+.stage-core span{font-size:clamp(18px,2.4vw,27px);letter-spacing:.28em}
+.stage-core small{font-size:8px}
+.reactor-readout{opacity:.55}
+.reactor-3d-hint{bottom:12px}
+.stage-coordinate{opacity:.55}
+.stage-bottom-line{opacity:.62}
+.hud-stage-footer{padding:12px 20px}
+.hud-workspace-panel .workspaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.hud-workspace-panel .workspace{background:transparent!important;border:0!important;border-bottom:1px solid rgba(97,194,231,.3)!important;border-radius:0!important;padding:10px 4px!important}
+.hud-workspace-panel .workspace.active{box-shadow:inset 0 -2px #68eaff!important;background:transparent!important}
+.intel-item,.agenda-row,.calendar-event,.calendar-identity,.hud-privacy,.hud-chat-panel .chat-log,.hud-chat-panel .chat-compose{background:rgba(3,15,28,.35)!important;border-color:rgba(88,183,224,.2)!important;border-radius:2px!important;box-shadow:none!important}
+.hud-chat-panel{margin-top:0}
+.hud-chat-panel .chat-log{height:220px}
+.hud-chat-panel .chat-compose{border-radius:3px}
+.hud-right .calendar-actions .action{background:transparent}
+.runtime-events{border-left:1px solid rgba(98,204,240,.25);padding-left:12px}
+.runtime-event{border-bottom:1px solid rgba(98,204,240,.13)}
+.hud-footer{max-width:1040px;margin:auto}
+@media(max-width:760px){
+ .hud-layout{padding-left:16px}
+ .hud-panel{padding:18px 8px 18px 15px!important}
+ .hud-stage-visual{height:390px;min-height:340px}
+ .reactor-3d-wrap{height:380px}
+ .hud-workspace-panel .workspaces{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hud-metrics{margin-left:8px;margin-right:8px}
+ .stage-coordinate{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){.orb-ring,.stage-orbit-one,.stage-orbit-two,.stage-orbit-three{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -1452,6 +1513,23 @@ async function initJarvisReactor3D(){
   reactor.add(core);
   const innerGlow=new THREE.Mesh(new THREE.SphereGeometry(.58,32,22),new THREE.MeshBasicMaterial({color:0x20bce9,transparent:true,opacity:.16,side:THREE.BackSide}));reactor.add(innerGlow);
   const wireShell=new THREE.Mesh(new THREE.SphereGeometry(1.015,28,18),new THREE.MeshBasicMaterial({color:0x9a85ff,wireframe:true,transparent:true,opacity:.22}));reactor.add(wireShell);
+  const plasmaUniforms={uTime:{value:0},uTintA:{value:new THREE.Color(0x65eaff)},uTintB:{value:new THREE.Color(0xb879ff)}};
+  const plasmaMaterial=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:plasmaUniforms,vertexShader:`
+   varying vec3 vPos; varying vec3 vNormal;
+   void main(){vPos=position;vNormal=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
+  `,fragmentShader:`
+   uniform float uTime; uniform vec3 uTintA; uniform vec3 uTintB; varying vec3 vPos; varying vec3 vNormal;
+   void main(){
+    float n=sin(vPos.x*13.0+uTime*1.7)*cos(vPos.y*15.0-uTime*1.2)+sin(vPos.z*17.0+uTime*1.4);
+    float bands=smoothstep(.05,.95,abs(n)*.48);
+    float fres=pow(1.0-abs(normalize(vNormal).z),1.7);
+    vec3 col=mix(uTintA,uTintB,smoothstep(-.7,.8,n));
+    float alpha=(.10+bands*.19+fres*.32);
+    gl_FragColor=vec4(col,alpha);
+   }`});
+  const plasmaShell=new THREE.Mesh(new THREE.SphereGeometry(1.055,48,32),plasmaMaterial);reactor.add(plasmaShell);
+  const plasmaHalo=new THREE.Mesh(new THREE.SphereGeometry(1.12,32,24),new THREE.MeshBasicMaterial({color:0x55dfff,transparent:true,opacity:.045,side:THREE.BackSide,blending:THREE.AdditiveBlending}));reactor.add(plasmaHalo);
+
   const latitude=new THREE.Group();reactor.add(latitude);
   for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.03+i*.018,.0045,4,72),new THREE.MeshBasicMaterial({color:i%2?0x986bff:0x61efff,transparent:true,opacity:.38}));ring.rotation.x=Math.PI/2+(i-2)*.09;latitude.add(ring)}
   function makeRing(radius,tube,color,opacity,tiltX,tiltY){const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,5,112),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));ring.rotation.set(tiltX,tiltY,0);reactor.add(ring);return ring}
@@ -1500,7 +1578,7 @@ async function initJarvisReactor3D(){
   function resize(){const rect=wrap.getBoundingClientRect();const width=Math.max(1,Math.floor(rect.width));const height=Math.max(1,Math.floor(rect.height));renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();if(reducedMotion)renderer.render(scene,camera)}
   const observer=new ResizeObserver(resize);observer.observe(wrap);resize();
   const clock=new THREE.Clock();
-  function animate(now){if(document.hidden)return;if(now-lastFrame<32)return;lastFrame=now;const elapsed=Math.min(clock.getDelta(),.05);reactor.rotation.y+=elapsed*.12*rotationMultiplier;reactor.rotation.x+=(targetX-reactor.rotation.x)*.025;reactor.rotation.z+=(targetY-reactor.rotation.z)*.025;ringA.rotation.z+=elapsed*.24*rotationMultiplier;ringB.rotation.z-=elapsed*.17*rotationMultiplier;ringC.rotation.z+=elapsed*.32*rotationMultiplier;scanArc.rotation.z+=elapsed*.58*rotationMultiplier;markerA.rotation.y+=elapsed*.36*rotationMultiplier;markerB.rotation.x+=elapsed*.27*rotationMultiplier;markerC.rotation.z+=elapsed*.31*rotationMultiplier;dust.rotation.y-=elapsed*.025*rotationMultiplier;const pulse=1+Math.sin(now*.0012)*(.012+.007*rotationMultiplier);core.scale.setScalar(pulse);innerGlow.scale.setScalar(1+Math.sin(now*.0012)*.035);renderer.render(scene,camera)}
+  function animate(now){if(document.hidden)return;if(now-lastFrame<32)return;lastFrame=now;const elapsed=Math.min(clock.getDelta(),.05);plasmaUniforms.uTime.value=now*.00045;reactor.rotation.y+=elapsed*.12*rotationMultiplier;reactor.rotation.x+=(targetX-reactor.rotation.x)*.025;reactor.rotation.z+=(targetY-reactor.rotation.z)*.025;ringA.rotation.z+=elapsed*.24*rotationMultiplier;ringB.rotation.z-=elapsed*.17*rotationMultiplier;ringC.rotation.z+=elapsed*.32*rotationMultiplier;scanArc.rotation.z+=elapsed*.58*rotationMultiplier;markerA.rotation.y+=elapsed*.36*rotationMultiplier;markerB.rotation.x+=elapsed*.27*rotationMultiplier;markerC.rotation.z+=elapsed*.31*rotationMultiplier;dust.rotation.y-=elapsed*.025*rotationMultiplier;const pulse=1+Math.sin(now*.0012)*(.012+.007*rotationMultiplier);core.scale.setScalar(pulse);innerGlow.scale.setScalar(1+Math.sin(now*.0012)*.035);renderer.render(scene,camera)}
   if(reducedMotion){renderer.render(scene,camera)}else{renderer.setAnimationLoop(animate)}
   if(status)status.textContent='WEBGL REACTOR ACTIVE · THREE.JS r187';
   const label=wrap.querySelector('.reactor-core-label i');if(label)label.textContent='HOLOGRAPHIC CORE ONLINE';
@@ -1509,5 +1587,14 @@ async function initJarvisReactor3D(){
  }catch(error){console.warn('JARVIS 3D reactor unavailable; using CSS fallback.',error?.message||error);useFallback()}
 }
 initJarvisReactor3D();
+
+/* Line-fed section controls: each live section expands in place. */
+document.querySelectorAll('.hud-panel:not(.hud-center-stage)>.hud-panel-heading').forEach(heading=>{
+ heading.setAttribute('role','button');heading.setAttribute('tabindex','0');heading.setAttribute('aria-expanded','true');
+ const toggle=()=>{const panel=heading.parentElement;const collapsed=panel.classList.toggle('is-collapsed');heading.setAttribute('aria-expanded',String(!collapsed));};
+ heading.addEventListener('click',toggle);
+ heading.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle();}});
+});
+
 </script>
 </body></html>
