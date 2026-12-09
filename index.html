@@ -251,6 +251,25 @@ body{
 .reactor-3d-wrap[data-mode='approval'] .reactor-signal-bars i,.reactor-3d-wrap[data-mode='error'] .reactor-signal-bars i{background:#ff875e;box-shadow:0 0 9px #ff633d;animation-duration:.25s}
 .reactor-3d-wrap[data-mode='approval'] .reactor-core-label,.reactor-3d-wrap[data-mode='error'] .reactor-core-label{filter:drop-shadow(0 0 10px rgba(255,117,79,.25))}
 @media(max-width:480px){.reactor-readout{top:12px}.reactor-readout-left{left:8px}.reactor-readout-right{right:8px}.reactor-readout strong{font-size:8px}.reactor-signal-bars{bottom:9px}}
+/* Command-first control surface: no chat bubbles */
+.hud-directive-console{margin:0 0 11px;border-color:#337eab;background:linear-gradient(145deg,rgba(6,30,55,.98),rgba(15,13,42,.98));box-shadow:0 0 22px rgba(52,164,255,.08),inset 0 0 22px rgba(161,103,255,.05)}
+.directive-mode-row{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 11px}
+.directive-mode{border:1px solid #386b9b;background:linear-gradient(120deg,#0b2740,#171737);color:#aeeeff;border-radius:4px;padding:7px 10px;font-size:8px;letter-spacing:.12em;cursor:pointer}
+.directive-mode:hover,.directive-mode:focus-visible{border-color:#78e8ff;color:#fff;box-shadow:0 0 12px rgba(78,209,255,.15);outline:none}
+.ai-output-stage{min-height:210px;max-height:290px;overflow:auto;padding:14px 16px;margin:8px 0 10px;border:1px solid #27577b;border-radius:5px;background:radial-gradient(ellipse at 85% 0,rgba(102,75,180,.14),transparent 44%),linear-gradient(120deg,rgba(2,15,29,.97),rgba(8,15,37,.94));box-shadow:inset 0 0 26px rgba(33,147,211,.07)}
+.ai-output-head{display:flex;justify-content:space-between;gap:12px;padding-bottom:9px;border-bottom:1px solid #1c4564;color:#7edfff;font-size:8px;letter-spacing:.16em}
+#aiOutputState{color:#8dffc9;text-align:right}
+.ai-output-directive{margin:11px 0 9px;color:#a0bad3;font-size:9px;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
+.ai-output-text{color:#e0f6ff;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;min-height:95px}
+.hud-directive-console .chat-compose{margin-top:9px;padding:9px;border:1px solid #347eaa;border-radius:5px;background:linear-gradient(90deg,#061a31,#11132d);box-shadow:0 0 16px rgba(64,195,255,.07)}
+.hud-directive-console .chat-compose input{font-size:12px;color:#effaff}
+.hud-directive-console .chat-compose input::placeholder{color:#6389a5}
+.hud-directive-console .chat-compose .action{min-width:115px;font-size:9px;letter-spacing:.14em;background:linear-gradient(120deg,#0e5b7e,#4c267a);border-color:#5ce5ff}
+.hud-directive-console .hud-privacy{margin-top:10px}
+.hud-directive-console .hud-privacy span{font-size:8px}
+.hud-center #dailyPanel{order:3}
+.hud-center .hud-activity-panel{order:4}
+@media(max-width:760px){.ai-output-stage{min-height:180px}.directive-mode{flex:1;text-align:center}.hud-directive-console .chat-compose .action{min-width:90px}}
 </style>
 </head>
 <body>
@@ -332,6 +351,24 @@ body{
     <div class="hud-stage-footer"><span>INTELLIGENCE SYSTEM</span><strong id="reactorStatus">3D ENGINE INITIALIZING</strong><span>USER CONTROLLED</span></div>
    </section>
 
+   <section class="hud-panel hud-chat-panel hud-directive-console" id="aiConsole">
+  <div class="hud-panel-heading"><span>05 / DIRECTIVE CONTROL SURFACE</span><span class="hud-live">● SECURE COMMAND CHANNEL</span></div>
+  <div class="hud-chat-heading"><div><strong>ISSUE A DIRECTIVE</strong><p class="muted">Command · Analyze · Plan · Create · Recall</p></div><span class="console-chip">GEMINI 3.8 FLASH · LIVE STREAM</span></div>
+  <div class="directive-mode-row" id="directiveModes">
+   <button type="button" class="directive-mode" data-draft="status">SYSTEM STATUS</button>
+   <button type="button" class="directive-mode" data-draft="Plan the next development stage for JARVIS.">PLAN</button>
+   <button type="button" class="directive-mode" data-draft="Analyze the current JARVIS system and identify the highest-impact improvement.">ANALYZE</button>
+   <button type="button" class="directive-mode" data-draft="Give me a concise operational briefing.">BRIEFING</button>
+  </div>
+  <div id="chatLog" class="ai-output-stage" aria-live="polite" aria-atomic="false">
+   <div class="ai-output-head"><span>JARVIS OUTPUT</span><span id="aiOutputState">SYSTEM READY</span></div>
+   <div class="ai-output-directive" id="aiOutputDirective">NO DIRECTIVE ISSUED</div>
+   <div class="ai-output-text" id="aiOutputText">Command channel established. Select a quick directive or enter your own instruction.</div>
+  </div>
+  <div class="intel-item hud-privacy"><strong>MEMORY-AWARE SAFE MODE</strong><span>Gemini receives your current directive and may receive up to five relevant, explicitly saved, non-sensitive memories from the selected workspace. Previous chat history, tasks, Calendar events, files and other workspace records are not sent. Do not enter confidential or sensitive information. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">GOOGLE AI DATA TERMS ↗</a></span></div>
+  <form id="chatForm" class="chat-compose"><span class="chat-prompt-mark">›</span><input id="chatInput" autocomplete="off" placeholder="Enter command or directive · press Enter to transmit…" aria-label="JARVIS directive"><button class="action" id="chatSend" type="submit">EXECUTE ↗</button></form>
+  <p class="muted hud-chat-status" id="chatStatus">Command channel ready. JARVIS is awaiting your directive.</p>
+ </section>
    <section class="hud-panel" id="dailyPanel">
     <div class="hud-panel-heading"><span>05 / DAILY INTELLIGENCE · TASK RADAR</span><span class="hud-muted-tag" id="intelDate">Synchronizing today's schedule…</span></div>
     <div id="dailyTasks" class="intel-list"><div class="intel-empty">Loading tasks and calendar events…</div></div>
@@ -365,14 +402,7 @@ body{
   </aside>
  </div>
 
- <section class="hud-panel hud-chat-panel" id="aiConsole">
-  <div class="hud-panel-heading"><span>09 / JARVIS CONVERSATION CONSOLE</span><span class="hud-live">● ENCRYPTED SESSION</span></div>
-  <div class="hud-chat-heading"><div><strong>DIRECTIVE INPUT</strong><p class="muted">Natural language · Reasoning · Explicit saved-memory context</p></div><span class="console-chip">GEMINI 3.8 FLASH</span></div>
-  <div class="intel-item hud-privacy"><strong>MEMORY-AWARE SAFE MODE</strong><span>Gemini receives your current message and may receive up to five relevant, explicitly saved, non-sensitive memories from the selected workspace. Previous chat history, tasks, Calendar events, files and other workspace records are not sent. A server-side filter excludes known sensitive content. Do not type personal, financial, medical, confidential, customer, vehicle or credential details. Google may use unpaid-tier prompts and replies to improve products, and human reviewers may process them. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">GOOGLE AI DATA TERMS ↗</a></span></div>
-  <div id="chatLog" class="chat-log"><span class="muted">Initializing secure conversation…</span></div>
-  <form id="chatForm" class="chat-compose"><span class="chat-prompt-mark">›</span><input id="chatInput" autocomplete="off" placeholder="Enter a directive for JARVIS…" aria-label="Message JARVIS"><button class="action" id="chatSend" type="submit">TRANSMIT ↗</button></form>
-  <p class="muted hud-chat-status" id="chatStatus">Conversation is private to your JARVIS account.</p>
- </section>
+ 
  <footer class="hud-footer">J.A.R.V.I.S. CORE · COMMAND DECK HUD · OWNER CONTROL ENABLED · BUILD 0.2</footer>
 </div>
 </section>
@@ -629,55 +659,121 @@ async function checkJarvisAIStatus(){
   $('chatStatus').textContent='AI setup check failed: '+(err?.message||'Unknown error');
  }
 }
-async function askJarvisAI(message){
+async function askJarvisAI(message,onToken){
  setReactorState('thinking');
- lastReplyEngine='GEMINI 3.8 FLASH · SAFE MODE';
- $('chatStatus').textContent='Connecting to Gemini 3.8 Flash…';
- const slowNotice=setTimeout(()=>{
-  $('chatStatus').textContent='Gemini is still working. Keep this tab open; this request can take up to 90 seconds.';
- },10000);
- const startedAt=Date.now();
+ lastReplyEngine='GEMINI 3.8 FLASH · STREAMING · MEMORY-AWARE SAFE MODE';
+ setAiOutputState('WAITING FOR GEMINI');
+ $('chatStatus').textContent='Connecting to Gemini streaming channel…';
+ const waitingNotice=setTimeout(()=>{
+  $('chatStatus').textContent='Gemini is preparing the first response chunk…';
+  setAiOutputState('PREPARING RESPONSE');
+ },7000);
+ const controller=new AbortController();
+ const requestTimeout=setTimeout(()=>controller.abort(),120000);
+ let fullAnswer='';
+ let firstToken=true;
  try{
-  const {data,error}=await supabase.functions.invoke('jarvis-ai',{
-   body:{action:'chat',message,thread_id:activeThreadId,workspace_id:currentWorkspace},
-   timeout:90000
+  const {data:{session},error:sessionError}=await supabase.auth.getSession();
+  if(sessionError||!session?.access_token)throw new Error('Your JARVIS session expired. Sign in again.');
+  const response=await fetch(SUPABASE_URL+'/functions/v1/jarvis-ai',{
+   method:'POST',
+   headers:{
+    'Content-Type':'application/json',
+    'Authorization':'Bearer '+session.access_token,
+    'apikey':SUPABASE_PUBLISHABLE_KEY,
+    'Accept':'text/event-stream'
+   },
+   cache:'no-store',
+   signal:controller.signal,
+   body:JSON.stringify({action:'chat',message,thread_id:activeThreadId,workspace_id:currentWorkspace})
   });
-  if(error){
-   let detail=error.message||'Gemini request failed.';
-   const response=error.context;
-   if(response&&typeof response.clone==='function'){
-    try{const payload=await response.clone().json();if(payload?.error)detail=payload.error;}catch(_parseError){}
-   }
-   if(Date.now()-startedAt>=89000||/abort|timeout/i.test(detail)){
-    detail='Gemini did not respond within 90 seconds. Try again; your message was not converted into a JARVIS action.';
-   }
+  if(!response.ok){
+   let detail='Gemini streaming request failed · HTTP '+response.status;
+   try{const payload=await response.json();if(payload?.error)detail=payload.error;}catch(_parseError){}
    throw new Error(detail);
   }
-  if(data?.error)throw new Error(data.error);
-  if(!data?.answer)throw new Error('Gemini returned no answer. Try rephrasing your message.');
-  const memoryCount=Number(data.memory_count||0);
-  lastReplyEngine='GEMINI 3.8 FLASH · MEMORY-AWARE SAFE MODE · '+memoryCount+' SAVED MEMORIES';
-  setReactorState('responding');
-  return data.answer;
+  if(!response.body)throw new Error('The streaming connection opened without a readable response.');
+  const memoryCount=Number(response.headers.get('X-Jarvis-Memory-Count')||0);
+  lastReplyEngine='GEMINI 3.8 FLASH · STREAMING · '+memoryCount+' SAVED MEMORIES';
+  setAiOutputState('STREAM CONNECTED · RECEIVING');
+  const reader=response.body.getReader();
+  const decoder=new TextDecoder();
+  let buffer='';
+  function processEvent(block){
+   const dataLines=block.split(/\r?\n/).filter(line=>line.startsWith('data:'));
+   if(!dataLines.length)return;
+   const raw=dataLines.map(line=>line.slice(5).trimStart()).join('\n');
+   if(!raw||raw==='[DONE]')return;
+   let payload;
+   try{payload=JSON.parse(raw)}catch(_parseError){return}
+   if(payload?.error?.message)throw new Error(payload.error.message);
+   const parts=payload?.candidates?.[0]?.content?.parts||[];
+   const chunk=parts.map(part=>typeof part?.text==='string'?part.text:'').join('');
+   if(!chunk)return;
+   if(firstToken){
+    firstToken=false;
+    clearTimeout(waitingNotice);
+    setReactorState('responding');
+    setAiOutputState('LIVE RESPONSE STREAM');
+    $('chatStatus').textContent='Receiving live Gemini response · '+memoryCount+' saved memories supplied.';
+   }
+   fullAnswer+=chunk;
+   if(typeof onToken==='function')onToken(chunk);
+  }
+  while(true){
+   const {value,done}=await reader.read();
+   if(value)buffer+=decoder.decode(value,{stream:!done});
+   let match;
+   while((match=/\r?\n\r?\n/.exec(buffer))!==null){
+    const block=buffer.slice(0,match.index);
+    buffer=buffer.slice(match.index+match[0].length);
+    processEvent(block);
+   }
+   if(done)break;
+  }
+  if(buffer.trim())processEvent(buffer);
+  if(!fullAnswer.trim())throw new Error('Gemini returned an empty stream. Try a shorter directive.');
+  setAiOutputState('RESPONSE COMPLETE');
+  return fullAnswer.trim();
+ }catch(error){
+  if(error?.name==='AbortError')throw new Error('Gemini stream timed out after 120 seconds. Try a shorter directive.');
+  throw error;
  }finally{
-  clearTimeout(slowNotice);
+  clearTimeout(waitingNotice);
+  clearTimeout(requestTimeout);
  }
 }
-function renderChat(messages){
- const log=$('chatLog');log.innerHTML='';
- if(!messages.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='JARVIS online. Type “help” to see available starter commands.';log.appendChild(empty)}
- for(const m of messages){const b=document.createElement('div');b.className='bubble '+(m.role==='user'?'user':'assistant');b.textContent=m.content;log.appendChild(b)}
+function setAiOutputState(state){
+ const label=$('aiOutputState');
+ if(label)label.textContent=String(state||'SYSTEM READY').toUpperCase();
+}
+function setAiDirective(message){
+ const directive=$('aiOutputDirective'),output=$('aiOutputText');
+ if(directive)directive.textContent=String(message||'DIRECTIVE RECEIVED').slice(0,500);
+ if(output)output.textContent='JARVIS is processing your directive…';
+ setAiOutputState('PROCESSING');
+}
+function appendAiOutput(chunk){
+ const output=$('aiOutputText');
+ if(!output)return;
+ if(output.textContent==='JARVIS is processing your directive…'||output.textContent==='Command channel established. Select a quick directive or enter your own instruction.')output.textContent='';
+ output.textContent+=String(chunk??'');
+ const log=$('chatLog');
  log.scrollTop=log.scrollHeight;
 }
+function renderChat(messages){
+ const lastUser=[...(messages||[])].reverse().find(message=>message.role==='user');
+ const lastAssistant=[...(messages||[])].reverse().find(message=>message.role==='assistant');
+ const directive=$('aiOutputDirective'),output=$('aiOutputText');
+ if(directive)directive.textContent=lastUser?.content||'NO DIRECTIVE ISSUED';
+ if(output)output.textContent=lastAssistant?.content||'Command channel established. Select a quick directive or enter your own instruction.';
+ setAiOutputState(lastAssistant?'LAST RESPONSE':'SYSTEM READY');
+}
 function appendChatBubble(role,content){
- const log=$('chatLog');
- const empty=log.querySelector('.muted');
- if(empty)empty.remove();
- const bubble=document.createElement('div');
- bubble.className='bubble '+(role==='user'?'user':'assistant');
- bubble.textContent=String(content??'');
- log.appendChild(bubble);
- log.scrollTop=log.scrollHeight;
+ if(role==='user'){setAiDirective(content);return}
+ const output=$('aiOutputText');
+ if(output)output.textContent=String(content??'');
+ setAiOutputState('RESPONSE COMPLETE');
 }
 async function saveChatMessage(role,content){
  const {error}=await supabase.from('assistant_messages').insert({workspace_id:currentWorkspace,thread_id:activeThreadId,role,content,created_by:currentUser.id});
@@ -811,7 +907,7 @@ function extractTaskDetails(rawText,isReminder){
  return result;
 }
 
-async function runStarterCommand(input){
+async function runStarterCommand(input,onToken){
  const t=input.trim(),low=t.toLowerCase();
  const markEventMatch=t.match(/^(today|tomorrow|day after tomorrow|[0-9]{4}-[0-9]{2}-[0-9]{2})\s+(.+?)(?:\s+at\s+([0-9]{1,2}(?::[0-9]{2})?\s*(?:am|pm)?))?\s+mark this in events?$/i);
  const addEventMatch=t.match(/^(?:add|create|schedule)\s+event\s+(.+?)\s+(?:for\s+)?(today|tomorrow|day after tomorrow|[0-9]{4}-[0-9]{2}-[0-9]{2})(?:\s+at\s+([0-9]{1,2}(?::[0-9]{2})?\s*(?:am|pm)?))?$/i);
@@ -954,7 +1050,7 @@ async function runStarterCommand(input){
  ].join('\\n');
  if(low.includes('status'))return 'System online. Active workspaces: '+$('workspaceCount').textContent+'. Open tasks: '+$('taskCount').textContent+'. Pending approvals: '+$('approvalCount').textContent+'. Current focus: '+$('selectedWorkspace').textContent.replace('FOCUS: ','')+'.';
  if(low.includes('workspace'))return 'Your active workspaces are Business OS, Employment OS, Media OS and Personal OS. Select one above to change focus.';
-  return await askJarvisAI(t);
+  return await askJarvisAI(t,onToken);
 }
 $('chatForm').addEventListener('submit',async e=>{
  e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message)return;
@@ -970,14 +1066,17 @@ $('chatForm').addEventListener('submit',async e=>{
   appendChatBubble('user',message);
   lastReplyEngine='LOCAL COMMAND ENGINE';
   setReactorState('executing');
-  const reply=await runStarterCommand(message);
+  const reply=await runStarterCommand(message,chunk=>appendAiOutput(chunk));
   await saveChatMessage('assistant',reply);
-  appendChatBubble('assistant',reply);
+  if(!String(reply).trim())appendChatBubble('assistant','No response was returned.');
+  else if($('aiOutputText').textContent.trim()!==String(reply).trim())appendChatBubble('assistant',reply);
+  setAiOutputState('RESPONSE COMPLETE');
   $('chatStatus').textContent='Saved · '+lastReplyEngine;
   if(currentReactorState!=='responding')setReactorState('responding');
   setTimeout(()=>setReactorState(pendingApprovalCount>0?'approval':'idle'),2600);
  }catch(err){
   const failure='JARVIS AI: '+(err?.message||'The request failed.');
+  setAiOutputState('SYSTEM ALERT');
   try{
    await saveChatMessage('assistant',failure);
    appendChatBubble('assistant',failure);
@@ -991,6 +1090,15 @@ $('chatForm').addEventListener('submit',async e=>{
  finally{$('chatSend').disabled=false;input.focus()}
 });
 
+document.querySelectorAll('[data-draft]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const input=$('chatInput');
+  input.value=button.dataset.draft||'';
+  $('aiConsole')?.scrollIntoView({behavior:'smooth',block:'center'});
+  input.focus();
+  $('chatStatus').textContent='Directive template loaded · edit it, then press EXECUTE.';
+ });
+});
 $('signIn').addEventListener('click',async()=>{
  const button=$('signIn');
  $('loginError').textContent='';
