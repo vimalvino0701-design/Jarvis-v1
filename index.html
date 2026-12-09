@@ -585,7 +585,15 @@ $('chatForm').addEventListener('submit',async e=>{
   await saveChatMessage('assistant',reply);
   const {data:messages}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
   renderChat(messages||[]);$('chatStatus').textContent='Saved · '+lastReplyEngine;
- }catch(err){$('chatStatus').textContent='Chat error: '+err.message}
+ }catch(err){
+  const failure='JARVIS AI: '+(err?.message||'The request failed.');
+  try{
+   await saveChatMessage('assistant',failure);
+   const {data:messages}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
+   renderChat(messages||[]);
+  }catch(_saveError){}
+  $('chatStatus').textContent='AI needs attention: '+(err?.message||'Unknown error');
+ }
  finally{$('chatSend').disabled=false;input.focus()}
 });
 
