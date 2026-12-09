@@ -17,7 +17,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 .login{max-width:440px;margin:70px auto}.login input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}button{font:inherit}.action{border:1px solid var(--cyan);background:#0d3042;color:var(--cyan);padding:11px 17px;border-radius:8px;cursor:pointer}.action:hover{background:#12445b}.muted{color:var(--muted);font-size:12px}.hidden{display:none}.error{color:#ff9b9b;font-size:13px;min-height:20px}footer{text-align:center;color:#607d91;font-size:11px;padding:35px 15px;letter-spacing:.1em}
 .chat-panel{margin-top:14px}.chat-log{height:280px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 2px}.bubble{max-width:88%;padding:10px 13px;border:1px solid #17435a;border-radius:10px;background:#071827;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;border-color:#28718a;background:#0c2a3b}.bubble.assistant{align-self:flex-start}.chat-compose{display:flex;gap:9px;margin-top:12px}.chat-compose input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.workspaces{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:430px){header{padding:15px}.grid{gap:8px}.panel{padding:14px}}
 
-.intel-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:14px 0}.intel-list{display:flex;flex-direction:column;gap:8px}.intel-item{padding:10px 12px;border:1px solid #17394d;border-radius:8px;background:#081927}.intel-item strong{display:block;font-size:13px}.intel-item span{font-size:11px;color:var(--muted)}.intel-empty{color:var(--muted);font-size:13px;padding:8px 0}.calendar-link{display:inline-block;margin-top:8px;color:var(--cyan);font-size:13px;text-decoration:none}.calendar-link:hover{text-decoration:underline}.calendar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.calendar-actions .action{padding:8px 11px;font-size:12px}.calendar-events{margin-top:12px;display:flex;flex-direction:column;gap:7px}.calendar-event{padding:9px 10px;border:1px solid #17394d;border-radius:8px;background:#081927}.calendar-event strong{display:block;font-size:12px}.calendar-event span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.calendar-event a{color:var(--cyan);font-size:11px;text-decoration:none}@media(max-width:800px){.intel-grid{grid-template-columns:1fr}}
+.intel-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:14px 0}.intel-list{display:flex;flex-direction:column;gap:8px}.intel-item{padding:10px 12px;border:1px solid #17394d;border-radius:8px;background:#081927}.intel-item strong{display:block;font-size:13px}.intel-item span{font-size:11px;color:var(--muted)}.intel-empty{color:var(--muted);font-size:13px;padding:8px 0}.agenda-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:10px 12px;border:1px solid #17394d;border-radius:8px;background:#081927}.agenda-time{font-size:12px;color:var(--cyan);font-variant-numeric:tabular-nums;padding-top:2px}.agenda-content{min-width:0}.agenda-content strong{display:block;font-size:13px;overflow-wrap:anywhere}.agenda-content span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.agenda-kind{color:var(--gold);letter-spacing:.08em;font-size:10px;margin-right:7px}.calendar-link{display:inline-block;margin-top:8px;color:var(--cyan);font-size:13px;text-decoration:none}.calendar-link:hover{text-decoration:underline}.calendar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.calendar-actions .action{padding:8px 11px;font-size:12px}.calendar-events{margin-top:12px;display:flex;flex-direction:column;gap:7px}.calendar-event{padding:9px 10px;border:1px solid #17394d;border-radius:8px;background:#081927}.calendar-event strong{display:block;font-size:12px}.calendar-event span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.calendar-event a{color:var(--cyan);font-size:11px;text-decoration:none}@media(max-width:800px){.intel-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -39,7 +39,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 </div>
 
 <div class="intel-grid">
- <div class="panel"><h2 class="section-title">DAILY INTELLIGENCE · TASK RADAR</h2><p class="muted" id="intelDate">Synchronizing today's priorities…</p><div id="dailyTasks" class="intel-list"><div class="intel-empty">Loading your task radar…</div></div></div>
+ <div class="panel"><h2 class="section-title">DAILY INTELLIGENCE · TODAY'S COMMAND TIMELINE</h2><p class="muted" id="intelDate">Synchronizing today's schedule…</p><div id="dailyTasks" class="intel-list"><div class="intel-empty">Loading tasks and calendar events…</div></div></div>
  <div class="panel"><h2 class="section-title">CALENDAR LINK</h2><div class="metric" style="font-size:19px">CHATGPT CONNECTED</div><p class="muted">Google Calendar is connected to ChatGPT. JARVIS uses a separate secure Google OAuth connection; authorize it below to read your events directly.</p><p class="muted" id="calendarJarvisStatus">JARVIS WEBSITE: CHECKING CONNECTION…</p><a class="calendar-link" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Open Google Calendar ↗</a><p class="muted" style="margin-top:12px">JARVIS only reads events after you authorize its separate connection. It does not copy events into Supabase or modify your Google Calendar.</p><div class="calendar-actions"><button class="action" id="calendarConnect">CONNECT JARVIS</button><button class="action" id="calendarRefresh" type="button">REFRESH EVENTS</button><button class="action hidden" id="calendarDisconnect" type="button">DISCONNECT</button></div><p class="muted" id="calendarInfo" style="margin-top:10px">Google access is requested only when you choose Connect JARVIS.</p><div id="calendarEvents" class="calendar-events"><div class="intel-empty">Upcoming events will appear here after JARVIS is connected.</div></div></div>
 </div>
 <h2 class="section-title">OPERATIONAL WORKSPACES</h2><div class="workspaces" id="workspaces"></div>
@@ -61,8 +61,41 @@ let currentWorkspace=null;
 let currentSpaces=[];
 let currentUser=null;
 let activeThreadId=null;
+let dailyTaskItems=[];
+let calendarEventItems=[];
+let calendarDataLoaded=false;
 function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function renderDailyTimeline(){
+ const today=new Date();
+ const rows=[];
+ const isToday=value=>{const date=new Date(value);return !Number.isNaN(date.getTime())&&date.getFullYear()===today.getFullYear()&&date.getMonth()===today.getMonth()&&date.getDate()===today.getDate()};
+ for(const task of dailyTaskItems){
+  if(task.scheduled_at&&isToday(task.scheduled_at))rows.push({at:new Date(task.scheduled_at),title:task.title,kind:'TASK · SCHEDULED',meta:(task.priority||'normal').toUpperCase()+' PRIORITY · '+(task.status||'todo').replace('_',' ').toUpperCase()});
+  if(task.due_at&&isToday(task.due_at))rows.push({at:new Date(task.due_at),title:task.title,kind:'TASK · DEADLINE',meta:(task.priority||'normal').toUpperCase()+' PRIORITY · DEADLINE'});
+ }
+ for(const event of calendarEventItems){
+  const raw=event.start?.dateTime||event.start?.date;
+  if(!raw)continue;
+  const at=new Date(raw.length===10?raw+'T00:00:00':raw);
+  if(Number.isNaN(at.getTime())||!isToday(at))continue;
+  rows.push({at,title:event.summary||'(Untitled event)',kind:'GOOGLE CALENDAR',meta:event.start?.dateTime?'Calendar event':'All-day event'});
+ }
+ rows.sort((a,b)=>a.at-b.at);
+ const target=$('dailyTasks');
+ if(!target)return;
+ if(!rows.length){
+  target.innerHTML=calendarDataLoaded
+   ?'<div class="intel-empty">Your schedule is clear today. No tasks or Google Calendar events are due.</div>'
+   :'<div class="intel-empty">No tasks due or scheduled today. Connect JARVIS Calendar to include your events here.</div>';
+  return;
+ }
+ target.innerHTML=rows.map(row=>{
+  const time=row.kind==='GOOGLE CALENDAR'&&row.meta==='All-day event'?'ALL DAY':row.at.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  return '<div class="agenda-row"><div class="agenda-time">'+safe(time)+'</div><div class="agenda-content"><strong>'+safe(row.title)+'</strong><span><b class="agenda-kind">'+safe(row.kind)+'</b>'+safe(row.meta)+'</span></div></div>';
+ }).join('');
+}
 
 async function loadDailyIntelligence(spaces){
  const now=new Date();
@@ -70,19 +103,22 @@ async function loadDailyIntelligence(spaces){
  const end=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1).toISOString();
  $('intelDate').textContent=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
  const ids=(spaces||[]).map(w=>w.id);
- if(!ids.length){$('dailyTasks').innerHTML='<div class="intel-empty">No active workspaces found.</div>';return}
+ if(!ids.length){dailyTaskItems=[];renderDailyTimeline();return}
  const base=()=>supabase.from('tasks').select('id,title,status,priority,due_at,scheduled_at').in('workspace_id',ids).not('status','in','(completed,cancelled)');
  const [due,scheduled]=await Promise.all([
   base().gte('due_at',start).lt('due_at',end).order('priority',{ascending:false}).limit(20),
   base().gte('scheduled_at',start).lt('scheduled_at',end).order('scheduled_at',{ascending:true}).limit(20)
  ]);
- if(due.error||scheduled.error){$('dailyTasks').innerHTML='<div class="intel-empty">Task radar unavailable: '+safe((due.error||scheduled.error).message)+'</div>';return}
+ if(due.error||scheduled.error){
+  dailyTaskItems=[];
+  $('dailyTasks').innerHTML='<div class="intel-empty">Task radar unavailable: '+safe((due.error||scheduled.error).message)+'</div>';
+  return;
+ }
  const map=new Map();
- for(const t of [...(due.data||[]),...(scheduled.data||[])])map.set(t.id,t);
- const items=[...map.values()].sort((a,b)=>{const rank={urgent:0,high:1,normal:2,low:3};return (rank[a.priority]??4)-(rank[b.priority]??4)||new Date(a.scheduled_at||a.due_at||0)-new Date(b.scheduled_at||b.due_at||0)});
- $('dailyTasks').innerHTML=items.length?items.map(t=>'<div class="intel-item"><strong>'+safe(t.title)+'</strong><span>'+safe((t.priority||'normal').toUpperCase())+' PRIORITY · '+safe((t.status||'todo').replace('_',' ').toUpperCase())+(t.due_at?' · DUE '+new Date(t.due_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+(t.scheduled_at?' · SCHEDULED '+new Date(t.scheduled_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'')+'</span></div>').join(''):'<div class="intel-empty">No tasks due or scheduled today. Your task radar is clear.</div>';
+ for(const task of [...(due.data||[]),...(scheduled.data||[])])map.set(task.id,task);
+ dailyTaskItems=[...map.values()];
+ renderDailyTimeline();
 }
-
 
 async function calendarRequest(action){
  const {data,error}=await supabase.functions.invoke('jarvis-google-calendar',{body:{action}});
@@ -115,6 +151,9 @@ async function loadCalendarEvents(){
  try{
   const data=await calendarRequest('events');
   const events=data.events||[];
+  calendarEventItems=events;
+  calendarDataLoaded=true;
+  renderDailyTimeline();
   if(!events.length){list.innerHTML='<div class="intel-empty">No upcoming events in the next 7 days.</div>';return}
   list.innerHTML=events.map(event=>{
    const title=safe(event.summary||'(Untitled event)');
@@ -123,6 +162,9 @@ async function loadCalendarEvents(){
    return '<div class="calendar-event"><strong>'+title+'</strong><span>'+when+'</span>'+link+'</div>';
   }).join('');
  }catch(err){
+  calendarEventItems=[];
+  calendarDataLoaded=false;
+  renderDailyTimeline();
   list.innerHTML='<div class="intel-empty">Unable to load calendar events: '+safe(err.message)+'</div>';
  }
 }
@@ -139,6 +181,9 @@ async function loadCalendarPanel(){
    $('calendarDisconnect').classList.remove('hidden');
    await loadCalendarEvents();
   }else{
+   calendarEventItems=[];
+   calendarDataLoaded=false;
+   renderDailyTimeline();
    status.textContent='JARVIS WEBSITE: NOT CONNECTED';
    info.textContent='Connect Google Calendar separately to JARVIS. Your ChatGPT connection remains unchanged.';
    $('calendarConnect').textContent='CONNECT JARVIS';
