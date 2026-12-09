@@ -402,7 +402,7 @@ function setReactorState(state){
  currentReactorState=allowed.includes(state)?state:'idle';
  const wrap=$('reactor3dWrap');
  if(wrap)wrap.dataset.mode=currentReactorState;
- const labels={idle:'STANDBY',listening:'LISTENING',thinking:'REASONING',responding:'RESPONDING',executing:'EXECUTING',approval:'APPROVAL REQUIRED',error:'SYSTEM ALERT'};
+ const labels={idle:'STANDBY',listening:'INPUT RECEIVED',thinking:'REASONING',responding:'RESPONDING',executing:'EXECUTING',approval:'APPROVAL REQUIRED',error:'SYSTEM ALERT'};
  const label=$('reactorModeLabel');
  if(label)label.textContent=labels[currentReactorState];
  const status=$('reactorStatus');
