@@ -508,6 +508,9 @@ function persistRuntimeState(state){
   const {data,error}=await supabase.rpc('transition_jarvis_state',{p_workspace_id:workspaceId,p_to_state:target,p_detail:detail});
   if(error){console.warn('JARVIS runtime state sync failed:',error.message);const stream=$('runtimeStreamStatus');if(stream)stream.textContent='● STATE SYNC WARNING';return;}
   runtimePersistedState=data?.state||target;renderRuntimeState(runtimePersistedState,data?.detail);
+ }).catch(error=>{
+  console.warn('JARVIS runtime transition failed:',error?.message||error);
+  const stream=$('runtimeStreamStatus');if(stream)stream.textContent='● STATE SYNC WARNING';
  });
  return runtimeTransitionQueue;
 }
@@ -547,8 +550,13 @@ async function loadRuntimeLayer(){
  const workspaceId=currentWorkspace,userId=currentUser?.id;if(!workspaceId||!userId)return;
  const {data,error}=await supabase.from('jarvis_runtime_state').select('state,detail,updated_at').eq('user_id',userId).eq('workspace_id',workspaceId).maybeSingle();
  if(error){const stream=$('runtimeStreamStatus');if(stream)stream.textContent='● STATE UNAVAILABLE';renderRuntimeState('error','Runtime state could not be loaded.');console.warn('JARVIS runtime state read failed:',error.message);}
- else if(data){runtimePersistedState=data.state;const uiState=data.state==='awaiting_approval'?'approval':data.state;setReactorState(uiState,false);renderRuntimeState(data.state,data.detail);}
- else{await persistRuntimeState('idle');}
+ else if(data){
+  runtimePersistedState=data.state;
+  const uiState=pendingApprovalCount>0&&data.state==='idle'?'approval':(data.state==='awaiting_approval'?'approval':data.state);
+  setReactorState(uiState,false);
+  renderRuntimeState(databaseRuntimeState(uiState),data.detail);
+  if(databaseRuntimeState(uiState)!==data.state)await persistRuntimeState(uiState);
+ }else{await persistRuntimeState(pendingApprovalCount>0?'approval':'idle');}
  await loadRuntimeEvents(workspaceId);await connectRuntimeFeed(workspaceId);
 }
 function setReactorState(state,persist=true){
