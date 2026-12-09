@@ -231,6 +231,26 @@ body{
 .reactor-3d-wrap.is-fallback .reactor-core-label span{margin-top:0}
 .reactor-3d-wrap.is-fallback .reactor-core-label i{margin-top:12px}
 @media(max-width:480px){.reactor-core-label{min-width:220px}.reactor-core-label span{font-size:15px}.reactor-3d-hint{font-size:7px}}
+/* Reactive core states and instrument readouts */
+.reactor-readout{position:absolute;z-index:4;top:18px;display:flex;flex-direction:column;gap:3px;font-size:7px;letter-spacing:.12em;color:#84b7d6;pointer-events:none;text-shadow:0 0 8px #168ed1}
+.reactor-readout strong{font-size:10px;color:#c9f7ff;letter-spacing:.11em}
+.reactor-readout small{font-size:6px;color:#527b9b}
+.reactor-readout-left{left:16px;text-align:left}.reactor-readout-right{right:16px;text-align:right}
+.reactor-signal-bars{position:absolute;z-index:4;left:50%;bottom:13px;transform:translateX(-50%);height:20px;display:flex;align-items:center;gap:3px;pointer-events:none;opacity:.7}
+.reactor-signal-bars i{display:block;width:3px;height:5px;border-radius:2px;background:#57e7ff;box-shadow:0 0 6px #56ddff;animation:signalIdle 1.7s ease-in-out infinite}
+.reactor-signal-bars i:nth-child(2n){animation-delay:.18s}.reactor-signal-bars i:nth-child(3n){animation-delay:.36s}.reactor-signal-bars i:nth-child(4n){animation-delay:.54s}
+@keyframes signalIdle{0%,100%{height:4px;opacity:.42}50%{height:11px;opacity:1}}
+.reactor-3d-wrap[data-mode='listening'] .reactor-3d-hint{color:#75edff;text-shadow:0 0 12px #36cfff}
+.reactor-3d-wrap[data-mode='listening'] .reactor-signal-bars i{background:#68eeff;animation-duration:.55s}
+.reactor-3d-wrap[data-mode='thinking'] .reactor-signal-bars i{background:#bd8cff;box-shadow:0 0 9px #a56dff;animation-duration:.35s}
+.reactor-3d-wrap[data-mode='thinking'] .reactor-readout strong{color:#d6b6ff;text-shadow:0 0 12px #9d62ff}
+.reactor-3d-wrap[data-mode='responding'] .reactor-signal-bars i{background:#8bffd0;box-shadow:0 0 9px #64ffc2;animation-duration:.72s}
+.reactor-3d-wrap[data-mode='responding'] .reactor-readout strong{color:#aaffd7}
+.reactor-3d-wrap[data-mode='executing'] .reactor-signal-bars i{background:#ffc46e;box-shadow:0 0 9px #ffb64a;animation-duration:.48s}
+.reactor-3d-wrap[data-mode='approval'] .reactor-readout strong,.reactor-3d-wrap[data-mode='error'] .reactor-readout strong{color:#ffb18a;text-shadow:0 0 12px #ff713d}
+.reactor-3d-wrap[data-mode='approval'] .reactor-signal-bars i,.reactor-3d-wrap[data-mode='error'] .reactor-signal-bars i{background:#ff875e;box-shadow:0 0 9px #ff633d;animation-duration:.25s}
+.reactor-3d-wrap[data-mode='approval'] .reactor-core-label,.reactor-3d-wrap[data-mode='error'] .reactor-core-label{filter:drop-shadow(0 0 10px rgba(255,117,79,.25))}
+@media(max-width:480px){.reactor-readout{top:12px}.reactor-readout-left{left:8px}.reactor-readout-right{right:8px}.reactor-readout strong{font-size:8px}.reactor-signal-bars{bottom:9px}}
 </style>
 </head>
 <body>
@@ -299,6 +319,9 @@ body{
      <div class="reactor-3d-wrap" id="reactor3dWrap">
       <canvas id="reactor3dCanvas" aria-label="Interactive three dimensional JARVIS holographic energy reactor"></canvas>
       <div class="stage-core reactor-core-label"><span>J.A.R.V.I.S.</span><small>PERSONAL AI SYSTEM</small><i>3D REACTOR INITIALIZING</i></div>
+      <div class="reactor-readout reactor-readout-left"><span>CORE STATE</span><strong id="reactorModeLabel">STANDBY</strong><small>OWNER CONTROLLED</small></div>
+      <div class="reactor-readout reactor-readout-right"><span>ORBITAL ARRAY</span><strong>03 ACTIVE</strong><small>3D GEOMETRY</small></div>
+      <div class="reactor-signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="reactor-3d-hint">MOVE POINTER TO ROTATE · LIVE WEBGL REACTOR</div>
       <div class="reactor-fallback" id="reactor3dFallback" hidden>WEBGL NOT AVAILABLE · USING LIGHTWEIGHT HOLOGRAM</div>
      </div>
@@ -371,6 +394,21 @@ let calendarDataLoaded=false;
 let calendarWriteEnabled=false;
 const CALENDAR_WRITE_SCOPE='https://www.googleapis.com/auth/calendar.events.owned';
 let lastReplyEngine='LOCAL COMMAND ENGINE';
+let pendingApprovalCount=0;
+let currentReactorState='idle';
+let reactorController=null;
+function setReactorState(state){
+ const allowed=['idle','listening','thinking','responding','executing','approval','error'];
+ currentReactorState=allowed.includes(state)?state:'idle';
+ const wrap=$('reactor3dWrap');
+ if(wrap)wrap.dataset.mode=currentReactorState;
+ const labels={idle:'STANDBY',listening:'LISTENING',thinking:'REASONING',responding:'RESPONDING',executing:'EXECUTING',approval:'APPROVAL REQUIRED',error:'SYSTEM ALERT'};
+ const label=$('reactorModeLabel');
+ if(label)label.textContent=labels[currentReactorState];
+ const status=$('reactorStatus');
+ if(status)status.textContent=labels[currentReactorState]+' · 3D REACTOR';
+ if(reactorController)reactorController.setState(currentReactorState);
+}
 function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -531,7 +569,9 @@ async function loadDeck(){
  if(!currentWorkspace) currentWorkspace=(spaces.find(w=>w.slug==='personal')||spaces[0]||{}).id||null;
  $('workspaceCount').textContent=spaces.length;
  $('taskCount').textContent=d.metrics?.open_tasks??d.open_tasks??d.task_count??0;
- $('approvalCount').textContent=d.metrics?.pending_approvals??d.pending_approvals??d.approval_count??0;
+ pendingApprovalCount=Number(d.metrics?.pending_approvals??d.pending_approvals??d.approval_count??0);
+ $('approvalCount').textContent=pendingApprovalCount;
+ if(currentReactorState==='idle'||currentReactorState==='approval')setReactorState(pendingApprovalCount>0?'approval':'idle');
  $('workspaces').innerHTML=spaces.map((w,i)=>'<button class="panel workspace '+(currentWorkspace===w.id?'active':'')+'" data-id="'+safe(w.id)+'"><strong>'+safe(w.name)+'</strong><span>'+safe((w.slug||'workspace').toUpperCase())+' · ACTIVE</span></button>').join('');
  document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;activeThreadId=null;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase();loadChatThread()}));
  const events=d.recent_activity||d.activity||[];
@@ -590,6 +630,7 @@ async function checkJarvisAIStatus(){
  }
 }
 async function askJarvisAI(message){
+ setReactorState('thinking');
  lastReplyEngine='GEMINI 3.8 FLASH · SAFE MODE';
  $('chatStatus').textContent='Connecting to Gemini 3.8 Flash…';
  const slowNotice=setTimeout(()=>{
@@ -616,6 +657,7 @@ async function askJarvisAI(message){
   if(!data?.answer)throw new Error('Gemini returned no answer. Try rephrasing your message.');
   const memoryCount=Number(data.memory_count||0);
   lastReplyEngine='GEMINI 3.8 FLASH · MEMORY-AWARE SAFE MODE · '+memoryCount+' SAVED MEMORIES';
+  setReactorState('responding');
   return data.answer;
  }finally{
   clearTimeout(slowNotice);
@@ -922,14 +964,18 @@ $('chatForm').addEventListener('submit',async e=>{
   if(!activeThreadId||!currentUser){$('chatStatus').textContent='JARVIS chat could not initialize. Select a workspace, wait for Connected, and retry.';return;}
  }
  input.value='';$('chatSend').disabled=true;$('chatStatus').textContent='JARVIS is processing…';
+ setReactorState('listening');
  try{
   await saveChatMessage('user',message);
   appendChatBubble('user',message);
   lastReplyEngine='LOCAL COMMAND ENGINE';
+  setReactorState('executing');
   const reply=await runStarterCommand(message);
   await saveChatMessage('assistant',reply);
   appendChatBubble('assistant',reply);
   $('chatStatus').textContent='Saved · '+lastReplyEngine;
+  if(currentReactorState!=='responding')setReactorState('responding');
+  setTimeout(()=>setReactorState(pendingApprovalCount>0?'approval':'idle'),2600);
  }catch(err){
   const failure='JARVIS AI: '+(err?.message||'The request failed.');
   try{
@@ -939,6 +985,8 @@ $('chatForm').addEventListener('submit',async e=>{
    appendChatBubble('assistant',failure);
   }
   $('chatStatus').textContent='AI needs attention: '+(err?.message||'Unknown error');
+  setReactorState('error');
+  setTimeout(()=>setReactorState(pendingApprovalCount>0?'approval':'idle'),4200);
  }
  finally{$('chatSend').disabled=false;input.focus()}
 });
