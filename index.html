@@ -281,6 +281,10 @@ body{
 .voice-state{font-size:8px;letter-spacing:.1em;color:#7ce8bd;margin-left:auto}
 @keyframes voicePulse{to{filter:brightness(1.45)}}
 @media(max-width:480px){.voice-directive-row{gap:6px}.voice-language-label{width:100%}.voice-state{width:100%;margin-left:0}}
+.voice-button:disabled{opacity:.45;cursor:not-allowed}
+#speakOutputBtn{border-color:#936dd0;color:#d7c4ff;background:linear-gradient(120deg,#242050,#3b1c50)}
+#stopSpeechBtn{border-color:#9d5e73;color:#ffc0d1;background:linear-gradient(120deg,#351927,#28152b)}
+@media(max-width:480px){#speakOutputBtn,#stopSpeechBtn{flex:1}}
 </style>
 </head>
 <body>
@@ -381,6 +385,8 @@ body{
    <label class="voice-language-label" for="voiceLanguage">VOICE LANGUAGE</label>
    <select id="voiceLanguage" class="voice-language"><option value="en-IN">ENGLISH · INDIA</option><option value="ta-IN">TAMIL · INDIA</option></select>
    <button type="button" class="voice-button" id="voiceInputBtn"><span class="voice-mic-icon">◉</span> PUSH TO TALK</button>
+   <button type="button" class="voice-button" id="speakOutputBtn">SPEAK RESPONSE</button>
+   <button type="button" class="voice-button" id="stopSpeechBtn" disabled>STOP AUDIO</button>
    <span class="voice-state" id="voiceState">MIC STANDBY</span>
   </div>
   <form id="chatForm" class="chat-compose"><span class="chat-prompt-mark">›</span><input id="chatInput" autocomplete="off" placeholder="Enter command or directive · press Enter to transmit…" aria-label="JARVIS directive"><button class="action" id="chatSend" type="submit">EXECUTE ↗</button></form>
@@ -1145,7 +1151,7 @@ function initVoiceDirective(){
     button.innerHTML='<span class="voice-mic-icon">◉</span> LISTENING · STOP';
     state.textContent='SPEAK NOW';
     setReactorState('listening');
-    $('chatStatus').textContent='Voice capture is active in your browser. Nothing is sent until you press EXECUTE.';
+    $('chatStatus').textContent='Voice capture is active. Review the transcription before sending it to JARVIS; your browser's speech-recognition privacy terms apply.';
    };
    recognition.onresult=(event)=>{
     let interim='';
@@ -1187,6 +1193,41 @@ function initVoiceDirective(){
  });
 }
 initVoiceDirective();
+
+function initVoiceOutput(){
+ const speak=$('speakOutputBtn'),stop=$('stopSpeechBtn');
+ if(!speak||!stop)return;
+ const supported='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+ if(!supported){
+  speak.disabled=true;
+  speak.textContent='VOICE OUTPUT UNAVAILABLE';
+  return;
+ }
+ speak.addEventListener('click',()=>{
+  const text=$('aiOutputText')?.textContent?.trim()||'There is no JARVIS response to read.';
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  const lang=$('voiceLanguage')?.value||'en-IN';
+  utterance.lang=lang;
+  const voices=window.speechSynthesis.getVoices();
+  const matching=voices.find(voice=>voice.lang?.toLowerCase()===lang.toLowerCase())||
+   voices.find(voice=>voice.lang?.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));
+  if(matching)utterance.voice=matching;
+  utterance.rate=.96;
+  utterance.pitch=1;
+  utterance.onstart=()=>{stop.disabled=false;speak.classList.add('is-listening');$('chatStatus').textContent='Reading the JARVIS response using your browser voice engine.';setReactorState('responding')};
+  utterance.onend=()=>{stop.disabled=true;speak.classList.remove('is-listening');setReactorState(pendingApprovalCount>0?'approval':'idle')};
+  utterance.onerror=()=>{stop.disabled=true;speak.classList.remove('is-listening');$('chatStatus').textContent='Browser voice output could not complete.';setReactorState('idle')};
+  window.speechSynthesis.speak(utterance);
+ });
+ stop.addEventListener('click',()=>{
+  window.speechSynthesis.cancel();
+  stop.disabled=true;
+  speak.classList.remove('is-listening');
+  setReactorState(pendingApprovalCount>0?'approval':'idle');
+ });
+}
+initVoiceOutput();
 $('signIn').addEventListener('click',async()=>{
  const button=$('signIn');
  $('loginError').textContent='';
