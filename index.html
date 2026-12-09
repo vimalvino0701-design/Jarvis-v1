@@ -1023,6 +1023,7 @@ async function runStarterCommand(input,onToken){
 }
 $('chatForm').addEventListener('submit',async e=>{
  e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message)return;
+ const excelReply=handleExcelRequest(message);
  if(!activeThreadId||!currentUser){
   $('chatStatus').textContent='Reconnecting your selected workspace conversation…';
   try{await loadChatThread()}catch(_threadError){}
@@ -1033,13 +1034,13 @@ $('chatForm').addEventListener('submit',async e=>{
  try{
   await saveChatMessage('user',message);
   appendChatBubble('user',message);
-  lastReplyEngine='LOCAL COMMAND ENGINE';
+  lastReplyEngine=excelReply!==null?'LOCAL EXCEL WORKBOOK GENERATOR':'LOCAL COMMAND ENGINE';
   setReactorState('executing');
-  const reply=await runStarterCommand(message,chunk=>appendAiOutput(chunk));
+  const reply=excelReply!==null?excelReply:await runStarterCommand(message,chunk=>appendAiOutput(chunk));
   await saveChatMessage('assistant',reply);
   if(!String(reply).trim())appendChatBubble('assistant','No response was returned.');
   else if($('aiOutputText').textContent.trim()!==String(reply).trim())appendChatBubble('assistant',reply);
-  setAiOutputState(currentAIMode==='build'?'BUILD PACKAGE GENERATED':'RESPONSE COMPLETE');
+  setAiOutputState(excelReply!==null?'EXCEL WORKBOOK READY':currentAIMode==='build'?'BUILD PACKAGE GENERATED':'RESPONSE COMPLETE');
   $('chatStatus').textContent='Saved · '+lastReplyEngine;
   if(currentReactorState!=='responding')setReactorState('responding');
   setTimeout(()=>setReactorState(pendingApprovalCount>0?'approval':'idle'),2600);
