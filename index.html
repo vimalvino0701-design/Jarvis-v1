@@ -304,7 +304,7 @@ body{
 .runtime-bus-meta strong{color:#a4cfe2;font-size:9px}
 
 
-/* LIVING PLASMA SINGULARITY · VERTICAL DATA SPINE */
+/* BLACK HOLE EVENT HORIZON · ORBITAL DATA PATHWAYS */
 :root{--hud-cyan:#79f7ff;--hud-violet:#b18aff;--hud-mint:#8bffd0;--hud-line:rgba(94,210,255,.28)}
 .hud-shell{max-width:1440px}
 .hud-title-row{margin:20px 2px 12px}
@@ -315,10 +315,13 @@ body{
 .hud-metric .label{font-size:9px;color:#81a9c2}
 .hud-metric strong{font-size:19px;color:#e7fbff}
 .hud-metric-icon{font-size:15px;color:#9b8aff}
-.hud-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0;max-width:1040px;margin:0 auto;position:relative;padding-left:28px;border-left:1px solid rgba(91,221,255,.32)}
-.hud-left,.hud-center,.hud-right{display:contents}
-.hud-panel{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:22px 12px 22px 22px!important;overflow:visible!important;border-bottom:1px solid rgba(89,173,215,.16)!important}
-.hud-panel:before{content:"";position:absolute;left:-33px;top:31px;width:9px;height:9px;border-radius:50%;background:#83edff;box-shadow:0 0 13px #4edbff}
+.hud-layout{display:grid;grid-template-columns:minmax(210px,.86fr) minmax(380px,1.4fr) minmax(210px,.86fr);gap:clamp(12px,2vw,28px);max-width:1440px;margin:0 auto;position:relative;padding:18px 8px}
+.hud-left,.hud-center,.hud-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hud-left{grid-column:1;grid-row:1}
+.hud-center{grid-column:2;grid-row:1}
+.hud-right{grid-column:3;grid-row:1}
+.hud-panel{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:18px 10px 18px 16px!important;overflow:visible!important;border-bottom:1px solid rgba(89,173,215,.16)!important;position:relative}
+.hud-panel:before{content:"";position:absolute;left:-10px;top:27px;width:6px;height:6px;border-radius:50%;background:#83edff;box-shadow:0 0 13px #4edbff}
 .hud-panel-heading{font-size:10px;color:#8dddf6;margin-bottom:15px;cursor:pointer;user-select:none}
 .hud-panel-heading:after{content:"＋";margin-left:auto;color:#77eaff;font-size:13px}
 .hud-panel.is-collapsed>.hud-panel-heading:after{content:"＋"}
@@ -326,13 +329,13 @@ body{
 .hud-panel.is-collapsed>*:not(.hud-panel-heading){display:none!important}
 .hud-panel.is-collapsed{padding-bottom:12px!important}
 .hud-core-panel{display:none!important}
-.hud-center-stage{grid-row:1;min-height:580px;padding:12px 0 26px!important;border-bottom:1px solid rgba(89,173,215,.22)!important}
+ .hud-center-stage{grid-row:1;min-height:580px;padding:12px 0 26px!important;border-bottom:1px solid rgba(89,173,215,.22)!important}
 .hud-center-stage:before{display:none}
 .hud-center-stage .hud-panel-heading{padding:0 20px}
 .hud-stage-visual{height:520px;min-height:420px;background:radial-gradient(ellipse at center,rgba(21,65,104,.3),rgba(2,9,20,.15) 52%,transparent 74%);overflow:visible}
-.stage-grid{opacity:.12;background-size:44px 44px}
-.stage-orbit-one,.stage-orbit-two,.stage-orbit-three{opacity:.42}
-.reactor-3d-wrap{width:min(100%,620px);height:500px;position:relative;display:grid;place-items:center;filter:drop-shadow(0 0 34px rgba(52,177,255,.18))}
+.stage-grid{opacity:.04;background-size:44px 44px}
+.stage-orbit-one,.stage-orbit-two,.stage-orbit-three{opacity:.15}
+.reactor-3d-wrap{width:min(100%,680px);height:500px;position:relative;display:grid;place-items:center;filter:drop-shadow(0 0 42px rgba(255,126,65,.20))}
 #reactor3dCanvas{width:100%;height:100%;display:block}
 .stage-core{pointer-events:none;opacity:.84}
 .stage-core span{font-size:clamp(18px,2.4vw,27px);letter-spacing:.28em}
@@ -354,7 +357,7 @@ body{
 .runtime-event{border-bottom:1px solid rgba(98,204,240,.13)}
 .hud-footer{max-width:1040px;margin:auto}
 @media(max-width:760px){
- .hud-layout{padding-left:16px}
+ .hud-layout{grid-template-columns:minmax(0,1fr);padding-left:16px}.hud-left,.hud-center,.hud-right{grid-column:1;grid-row:auto}.hud-center-stage{min-height:400px}
  .hud-panel{padding:18px 8px 18px 15px!important}
  .hud-stage-visual{height:390px;min-height:340px}
  .reactor-3d-wrap{height:380px}
@@ -368,6 +371,22 @@ body{
 .plasma-core-action{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:190px;height:190px;border:0;border-radius:50%;background:transparent;cursor:pointer}
 .plasma-core-action:focus-visible{outline:2px solid #85f4ff;outline-offset:8px}
 .plasma-brain-status{text-align:center;color:#79eac7;font-size:9px;letter-spacing:.13em;padding:8px 10px}
+
+
+/* Orbit-linked, frameless section rails */
+.hud-left .hud-panel,.hud-right .hud-panel{border-bottom:0!important;padding-left:20px!important}
+.hud-left .hud-panel:after,.hud-right .hud-panel:after{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(transparent,rgba(100,204,255,.36),transparent)}
+.hud-panel-heading{display:flex;align-items:center;gap:8px}
+.hud-panel.is-collapsed{opacity:.78}
+.hud-metrics{max-width:760px}
+.hud-center-stage{position:relative}
+.hud-center-stage:after{content:"";position:absolute;inset:8% 3%;border:1px solid rgba(90,177,255,.09);border-radius:50%;transform:rotate(-12deg);pointer-events:none}
+.hud-stage-visual{background:radial-gradient(ellipse at 50% 48%,rgba(8,12,25,.5),transparent 62%)}
+.stage-core span{color:#e9f3ff;text-shadow:0 0 18px rgba(255,151,83,.45)}
+.reactor-readout strong{color:#ffd3a6}
+.reactor-signal-bars i{background:#ffad72}
+.hud-workspace-panel .workspaces{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.hud-layout{grid-template-columns:minmax(0,1fr)}.hud-left,.hud-center,.hud-right{grid-column:1;grid-row:auto}.hud-stage-visual{height:390px}.reactor-3d-wrap{height:370px}}
 
 </style>
 </head>
@@ -1515,28 +1534,28 @@ async function initJarvisReactor3D(){
   const cyanLight=new THREE.PointLight(0x44eaff,32,9);cyanLight.position.set(-2.1,1.8,2.8);scene.add(cyanLight);
   const violetLight=new THREE.PointLight(0x9660ff,28,8);violetLight.position.set(2,-1.4,1.8);scene.add(violetLight);
   const backLight=new THREE.PointLight(0x1b8fff,22,7);backLight.position.set(0,1,-2.2);scene.add(backLight);
-  const coreMaterial=new THREE.MeshStandardMaterial({color:0x12569b,emissive:0x073f91,emissiveIntensity:1.15,metalness:.72,roughness:.24});
-  const core=new THREE.Mesh(new THREE.SphereGeometry(.91,40,28),coreMaterial);
-  reactor.add(core);
-  const innerGlow=new THREE.Mesh(new THREE.SphereGeometry(.58,32,22),new THREE.MeshBasicMaterial({color:0x20bce9,transparent:true,opacity:.16,side:THREE.BackSide}));reactor.add(innerGlow);
-  const wireShell=new THREE.Mesh(new THREE.SphereGeometry(1.015,28,18),new THREE.MeshBasicMaterial({color:0x9a85ff,wireframe:true,transparent:true,opacity:.22}));reactor.add(wireShell);
-  const plasmaUniforms={uTime:{value:0},uTintA:{value:new THREE.Color(0x65eaff)},uTintB:{value:new THREE.Color(0xb879ff)}};
-  const plasmaMaterial=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:plasmaUniforms,vertexShader:`
-   varying vec3 vPos; varying vec3 vNormal;
-   void main(){vPos=position;vNormal=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
+  const coreMaterial=new THREE.MeshBasicMaterial({color:0x01030a});
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.88,48,32),coreMaterial);reactor.add(core);
+  const lensUniforms={uTime:{value:0},uHot:{value:new THREE.Color(0xff9a48)},uCool:{value:new THREE.Color(0x6b9dff)}};
+  const lensMaterial=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,uniforms:lensUniforms,vertexShader:`
+   varying vec3 vNormal; varying vec3 vPos;
+   void main(){vNormal=normalize(normalMatrix*normal);vPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
   `,fragmentShader:`
-   uniform float uTime; uniform vec3 uTintA; uniform vec3 uTintB; varying vec3 vPos; varying vec3 vNormal;
+   uniform float uTime; uniform vec3 uHot; uniform vec3 uCool; varying vec3 vNormal; varying vec3 vPos;
    void main(){
-    float n=sin(vPos.x*13.0+uTime*1.7)*cos(vPos.y*15.0-uTime*1.2)+sin(vPos.z*17.0+uTime*1.4);
-    float bands=smoothstep(.05,.95,abs(n)*.48);
-    float fres=pow(1.0-abs(normalize(vNormal).z),1.7);
-    vec3 col=mix(uTintA,uTintB,smoothstep(-.7,.8,n));
-    float alpha=(.10+bands*.19+fres*.32);
-    gl_FragColor=vec4(col,alpha);
+    float fres=pow(1.0-abs(dot(normalize(vNormal),vec3(0.0,0.0,1.0))),2.3);
+    float wave=.5+.5*sin(atan(vPos.y,vPos.x)*5.0+uTime*.8+vPos.z*8.0);
+    vec3 col=mix(uCool,uHot,wave);
+    gl_FragColor=vec4(col,fres*.34);
    }`});
-  const plasmaShell=new THREE.Mesh(new THREE.SphereGeometry(1.055,48,32),plasmaMaterial);reactor.add(plasmaShell);
-  const plasmaHalo=new THREE.Mesh(new THREE.SphereGeometry(1.12,32,24),new THREE.MeshBasicMaterial({color:0x55dfff,transparent:true,opacity:.045,side:THREE.BackSide,blending:THREE.AdditiveBlending}));reactor.add(plasmaHalo);
-
+  const lensing=new THREE.Mesh(new THREE.SphereGeometry(1.025,48,32),lensMaterial);reactor.add(lensing);
+  const photonRing=new THREE.Mesh(new THREE.TorusGeometry(.94,.025,8,144),new THREE.MeshBasicMaterial({color:0xffd6a0,transparent:true,opacity:.96,blending:THREE.AdditiveBlending}));photonRing.rotation.x=1.36;reactor.add(photonRing);
+  function makeRing(radius,tube,color,opacity,tiltX,tiltY){const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,8,144),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,blending:THREE.AdditiveBlending}));ring.rotation.set(tiltX,tiltY,0);reactor.add(ring);return ring}
+  const ringA=makeRing(1.17,.085,0xff9b50,.9,1.31,.12);
+  const ringB=makeRing(1.39,.045,0x7aabff,.78,1.22,.18);
+  const ringC=makeRing(1.61,.018,0xffd7a0,.62,1.37,-.18);
+  const scanArc=new THREE.Mesh(new THREE.TorusGeometry(1.47,.018,8,112,Math.PI*1.22),new THREE.MeshBasicMaterial({color:0xffe2bd,transparent:true,opacity:.9,blending:THREE.AdditiveBlending}));scanArc.rotation.set(1.29,.16,.25);reactor.add(scanArc);
+  const diskGlow=new THREE.Mesh(new THREE.TorusGeometry(1.26,.18,8,128),new THREE.MeshBasicMaterial({color:0xff6f35,transparent:true,opacity:.12,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));diskGlow.rotation.x=1.29;reactor.add(diskGlow);
   const latitude=new THREE.Group();reactor.add(latitude);
   for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.03+i*.018,.0045,4,72),new THREE.MeshBasicMaterial({color:i%2?0x986bff:0x61efff,transparent:true,opacity:.38}));ring.rotation.x=Math.PI/2+(i-2)*.09;latitude.add(ring)}
   function makeRing(radius,tube,color,opacity,tiltX,tiltY){const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,5,112),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));ring.rotation.set(tiltX,tiltY,0);reactor.add(ring);return ring}
@@ -1585,7 +1604,7 @@ async function initJarvisReactor3D(){
   function resize(){const rect=wrap.getBoundingClientRect();const width=Math.max(1,Math.floor(rect.width));const height=Math.max(1,Math.floor(rect.height));renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();if(reducedMotion)renderer.render(scene,camera)}
   const observer=new ResizeObserver(resize);observer.observe(wrap);resize();
   const clock=new THREE.Clock();
-  function animate(now){if(document.hidden)return;if(now-lastFrame<32)return;lastFrame=now;const elapsed=Math.min(clock.getDelta(),.05);plasmaUniforms.uTime.value=now*.00045;reactor.rotation.y+=elapsed*.12*rotationMultiplier;reactor.rotation.x+=(targetX-reactor.rotation.x)*.025;reactor.rotation.z+=(targetY-reactor.rotation.z)*.025;ringA.rotation.z+=elapsed*.24*rotationMultiplier;ringB.rotation.z-=elapsed*.17*rotationMultiplier;ringC.rotation.z+=elapsed*.32*rotationMultiplier;scanArc.rotation.z+=elapsed*.58*rotationMultiplier;markerA.rotation.y+=elapsed*.36*rotationMultiplier;markerB.rotation.x+=elapsed*.27*rotationMultiplier;markerC.rotation.z+=elapsed*.31*rotationMultiplier;dust.rotation.y-=elapsed*.025*rotationMultiplier;const pulse=1+Math.sin(now*.0012)*(.012+.007*rotationMultiplier);core.scale.setScalar(pulse);innerGlow.scale.setScalar(1+Math.sin(now*.0012)*.035);renderer.render(scene,camera)}
+  function animate(now){if(document.hidden)return;if(now-lastFrame<32)return;lastFrame=now;const elapsed=Math.min(clock.getDelta(),.05);lensUniforms.uTime.value=now*.00045;reactor.rotation.y+=elapsed*.12*rotationMultiplier;reactor.rotation.x+=(targetX-reactor.rotation.x)*.025;reactor.rotation.z+=(targetY-reactor.rotation.z)*.025;ringA.rotation.z+=elapsed*.24*rotationMultiplier;ringB.rotation.z-=elapsed*.17*rotationMultiplier;ringC.rotation.z+=elapsed*.32*rotationMultiplier;scanArc.rotation.z+=elapsed*.58*rotationMultiplier;markerA.rotation.y+=elapsed*.36*rotationMultiplier;markerB.rotation.x+=elapsed*.27*rotationMultiplier;markerC.rotation.z+=elapsed*.31*rotationMultiplier;dust.rotation.y-=elapsed*.025*rotationMultiplier;const pulse=1+Math.sin(now*.0012)*(.008+.004*rotationMultiplier);core.scale.setScalar(pulse);renderer.render(scene,camera)}
   if(reducedMotion){renderer.render(scene,camera)}else{renderer.setAnimationLoop(animate)}
   if(status)status.textContent='WEBGL REACTOR ACTIVE · THREE.JS r187';
   const label=wrap.querySelector('.reactor-core-label i');if(label)label.textContent='HOLOGRAPHIC CORE ONLINE';
