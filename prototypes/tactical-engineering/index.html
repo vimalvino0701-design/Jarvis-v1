@@ -17,13 +17,12 @@ main{max-width:1600px;margin:auto;padding:18px 24px 24px;display:grid;grid-templ
 .stage{width:min(100%,560px);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:4px 0 -4px}.stage canvas{position:absolute;inset:0;width:100%;height:100%}
 .bot{display:none!important}
 .hero-wrap{position:relative;width:100%;height:100%;display:grid;place-items:center;isolation:isolate;overflow:visible}
-.planet-svg{position:relative;z-index:2;width:96%;height:96%;overflow:visible;filter:drop-shadow(0 0 24px #39cfff75);animation:planetFloat 6s ease-in-out infinite}
-.planet-shell{transform-origin:300px 240px;animation:planetTurn 32s linear infinite}
-.planet-grid{fill:none;stroke:#62e9ff;stroke-width:1.1;opacity:.56}
-.planet-land{fill:#4fc9ff;stroke:#a1f5ff;stroke-width:1.2;opacity:.48}
-.planet-spark{fill:#c9faff;filter:url(#planetGlow)}
-@keyframes planetFloat{50%{transform:translateY(-7px)}}
-@keyframes planetTurn{to{transform:rotate(360deg)}}
+.user-hologram{position:relative;z-index:2;width:88%;height:98%;object-fit:contain;mix-blend-mode:screen;filter:brightness(1.22) contrast(1.12) saturate(1.18) drop-shadow(0 0 22px #42dcffb0) drop-shadow(0 0 55px #159dff55);animation:hologramFloat 5.4s ease-in-out infinite}
+.hero-wrap:before{content:"";position:absolute;z-index:0;width:70%;height:70%;border-radius:50%;background:radial-gradient(circle,#1ba9ff27 0%,#0878d91a 42%,transparent 72%);filter:blur(12px);animation:corePulse 4s ease-in-out infinite}
+.holo-scanlines{position:absolute;z-index:3;inset:10% 15% 4%;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 4px,#8beeff16 5px,#8beeff16 6px);mix-blend-mode:screen;mask-image:radial-gradient(ellipse at center,#000 47%,transparent 78%);opacity:.65;animation:scanFlicker 2.4s steps(2,end) infinite}
+@keyframes hologramFloat{50%{transform:translateY(-8px) scale(1.012)}}
+@keyframes corePulse{50%{opacity:.58;transform:scale(1.08)}}
+@keyframes scanFlicker{50%{opacity:.42}}
 .holo-orbit{position:absolute;z-index:1;width:88%;height:42%;border:1px solid #d7ff3560;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 18px #d7ff3520,inset 0 0 18px #d7ff3515;animation:orbitSpin 18s linear infinite}
 .holo-orbit:before,.holo-orbit:after{content:"";position:absolute;inset:12% -7%;border:1px dashed #5bdcff70;border-radius:50%;transform:rotate(36deg)}
 .holo-orbit:after{inset:25% -14%;border-style:solid;border-color:#ffb52d70;transform:rotate(-42deg)}
@@ -52,64 +51,18 @@ main{max-width:1600px;margin:auto;padding:18px 24px 24px;display:grid;grid-templ
  <section class="section"><div class="kicker">03 / MEMORY CORE</div><h3>KNOWLEDGE INDEX</h3><div class="metric">1,284</div><div class="sub">INDEXED KNOWLEDGE NODES</div><div class="lineitem"><b>Recall integrity</b><em>98.4%</em></div><div class="lineitem"><b>Last archive</b><span>12:40 IST</span></div></section>
 </aside>
 <section class="center">
- <div class="centerhead"><div class="eyebrow">AUTONOMOUS INTELLIGENCE PLATFORM</div><h1>TACTICAL CORE</h1><p>ENGINEERING MODE <span style="color:var(--acid)">·</span> NODE ACTIVE</p></div>
+ <div class="centerhead"><div class="eyebrow">AUTONOMOUS INTELLIGENCE PLATFORM</div><h1>HOLOGRAPHIC CORE</h1><p>PERSONAL AI AVATAR <span style="color:var(--acid)">·</span> IDENTITY LINK ACTIVE</p></div>
  <div class="stage"><canvas id="field"></canvas>
   <div class="hud a">CORE TEMP<strong>32.8°C</strong></div><div class="hud b">NEURAL LOAD<strong>24.6%</strong></div><div class="hud c">CORE FIELD<strong>STABLE</strong></div><div class="hud d">LINK STATUS<strong>ENCRYPTED</strong></div>
   <div class="hero-wrap">
   <div class="holo-orbit"></div>
   <div class="holo-brackets"></div>
-  <svg class="planet-svg" viewBox="0 0 600 540" role="img" aria-label="Holographic JARVIS planetary intelligence core">
-  <defs>
-    <radialGradient id="planetFill" cx="31%" cy="27%" r="75%"><stop offset="0" stop-color="#b5f7ff"/><stop offset=".16" stop-color="#3aaee6"/><stop offset=".52" stop-color="#075a9a"/><stop offset=".83" stop-color="#05284e"/><stop offset="1" stop-color="#020b1d"/></radialGradient>
-    <radialGradient id="planetShade" cx="30%" cy="24%" r="75%"><stop offset=".3" stop-color="#78e8ff" stop-opacity=".05"/><stop offset="1" stop-color="#00091b" stop-opacity=".84"/></radialGradient>
-    <linearGradient id="planetBeam" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#59e9ff" stop-opacity=".05"/><stop offset=".5" stop-color="#59e9ff" stop-opacity=".28"/><stop offset="1" stop-color="#59e9ff" stop-opacity="0"/></linearGradient>
-    <filter id="planetGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="planetClip"><circle cx="300" cy="232" r="143"/></clipPath>
-  </defs>
-  <g opacity=".7">
-    <ellipse cx="300" cy="428" rx="205" ry="38" fill="none" stroke="#36dfff" stroke-width="2" opacity=".72"/>
-    <ellipse cx="300" cy="428" rx="175" ry="25" fill="none" stroke="#ffc34a" stroke-width="1.5" opacity=".68"/>
-    <ellipse cx="300" cy="428" rx="138" ry="14" fill="none" stroke="#56eaff" stroke-width="2" opacity=".9"/>
-    <path d="M300 374 L300 425" stroke="url(#planetBeam)" stroke-width="75"/>
-  </g>
-  <g class="planet-shell">
-    <circle cx="300" cy="232" r="153" fill="#1adfff" opacity=".12" filter="url(#planetGlow)"/>
-    <circle cx="300" cy="232" r="145" fill="url(#planetFill)" stroke="#9df5ff" stroke-width="2.2"/>
-    <g clip-path="url(#planetClip)">
-      <circle cx="300" cy="232" r="143" fill="url(#planetShade)"/>
-      <path class="planet-land" d="M185 139l20-18 28 5 14 20-9 18-22 7-10 25-18 3-9-22-18-5 7-20z M250 190l24-8 29 17 14 32-8 22-20 12-11 37-20 22-14-25-4-42-19-29 8-27z M331 126l30-15 37 8 23 24-7 19-31 4-9 22-23-5-17-22-21-9z M375 212l28 7 22 29-8 33-22 23-19-11 4-32-17-26z M218 300l26 4 17 25-12 35-27-1-16-27z M135 221l18-10 18 13-7 20-22 2z M405 137l20-8 16 15-10 19-21-6z"/>
-      <g class="planet-grid">
-        <ellipse cx="300" cy="232" rx="48" ry="143"/>
-        <ellipse cx="300" cy="232" rx="94" ry="143"/>
-        <ellipse cx="300" cy="232" rx="126" ry="143"/>
-        <ellipse cx="300" cy="232" rx="143" ry="44"/>
-        <ellipse cx="300" cy="232" rx="143" ry="88"/>
-        <path d="M157 232H443M177 170Q300 210 423 170M177 294Q300 254 423 294"/>
-      </g>
-      <g fill="none" stroke="#7cf4ff" opacity=".38" stroke-width="1">
-        <path d="M150 190l300 88M155 320l285-175M200 100l210 260M160 270l280-100"/>
-        <path d="M180 150h240M170 310h260M200 360h200"/>
-      </g>
-    </g>
-    <circle cx="300" cy="232" r="145" fill="none" stroke="#8df2ff" stroke-width="3" opacity=".9" filter="url(#planetGlow)"/>
-    <circle cx="300" cy="232" r="151" fill="none" stroke="#ffc65b" stroke-width="1.2" stroke-dasharray="3 8" opacity=".66"/>
-  </g>
-  <g fill="none" stroke-linecap="round">
-    <ellipse cx="300" cy="232" rx="242" ry="74" stroke="#55eaff" stroke-width="2" opacity=".8" transform="rotate(-17 300 232)"/>
-    <ellipse cx="300" cy="232" rx="230" ry="95" stroke="#ffc15b" stroke-width="1.5" stroke-dasharray="12 10" opacity=".7" transform="rotate(24 300 232)"/>
-  </g>
-  <g class="planet-spark">
-    <circle cx="72" cy="164" r="3"/><circle cx="529" cy="270" r="3"/><circle cx="423" cy="97" r="2.5"/><circle cx="168" cy="351" r="2"/><circle cx="470" cy="136" r="2"/>
-  </g>
-  <g fill="#a3f7ff" font-family="monospace" font-size="10" letter-spacing="2" opacity=".9">
-    <text x="300" y="58" text-anchor="middle">PLANETARY INTELLIGENCE MATRIX</text>
-    <text x="300" y="489" text-anchor="middle">CORE FIELD // STABLE</text>
-  </g>
-</svg>
+  <img class="user-hologram" src="data:image/webp;base64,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" alt="Holographic portrait of the JARVIS operator">
+  <div class="holo-scanlines"></div>
   <div class="holo-scan"></div>
-  <div class="holo-chip one">CORE / 01<strong>PLANETARY AI</strong></div>
-  <div class="holo-chip two">NEURAL LINK<strong>ACTIVE · 99.7%</strong></div>
-  <div class="holo-chip three">POWER CELL<strong>OPTIMAL</strong></div>
+  <div class="holo-chip one">IDENTITY / 01<strong>JARVIS OPERATOR</strong></div>
+  <div class="holo-chip two">HOLOGRAM LINK<strong>ACTIVE · 99.7%</strong></div>
+  <div class="holo-chip three">PROJECTION<strong>STABLE</strong></div>
  </div>
  </div>
  <div class="coreactions"><button class="btn" id="pulse">↯ SEND PULSE</button><button class="btn secondary" id="diagnostics">RUN DIAGNOSTICS</button></div>
