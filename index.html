@@ -364,6 +364,11 @@ body{
 }
 @media(prefers-reduced-motion:reduce){.orb-ring,.stage-orbit-one,.stage-orbit-two,.stage-orbit-three{animation:none!important}}
 
+
+.plasma-core-action{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:190px;height:190px;border:0;border-radius:50%;background:transparent;cursor:pointer}
+.plasma-core-action:focus-visible{outline:2px solid #85f4ff;outline-offset:8px}
+.plasma-brain-status{text-align:center;color:#79eac7;font-size:9px;letter-spacing:.13em;padding:8px 10px}
+
 </style>
 </head>
 <body>
@@ -401,7 +406,7 @@ body{
   <aside class="hud-left">
    <section class="hud-panel hud-core-panel">
     <div class="hud-panel-heading"><span>01 / NEURAL CORE</span><span class="hud-live">● LIVE</span></div>
-    <button class="ai-orb-button" id="aiCoreButton" type="button" aria-label="Focus JARVIS AI conversation" title="Open AI console">
+    <button class="ai-orb-button" id="aiCoreButtonLegacy" type="button" aria-label="Focus JARVIS AI conversation" title="Open AI console">
      <span class="ai-orb"><span class="orb-ring orb-ring-a"></span><span class="orb-ring orb-ring-b"></span><span class="orb-ring orb-ring-c"></span><span class="orb-center"><b>J</b><small>AI CORE</small></span></span>
     </button>
     <div class="orb-caption">J.A.R.V.I.S. <span>INTELLIGENCE ENGINE</span></div>
@@ -431,6 +436,7 @@ body{
      <div class="stage-grid"></div>
      <div class="reactor-3d-wrap" id="reactor3dWrap">
       <canvas id="reactor3dCanvas" aria-label="Interactive three dimensional JARVIS holographic energy reactor"></canvas>
+      <button id="aiCoreButton" class="plasma-core-action" type="button" aria-label="Focus JARVIS AI conversation" title="Open AI console"></button>
       <div class="stage-core reactor-core-label"><span>J.A.R.V.I.S.</span><small>PERSONAL AI SYSTEM</small><i>3D REACTOR INITIALIZING</i></div>
       <div class="reactor-readout reactor-readout-left"><span>CORE STATE</span><strong id="reactorModeLabel">STANDBY</strong><small>OWNER CONTROLLED</small></div>
       <div class="reactor-readout reactor-readout-right"><span>ORBITAL ARRAY</span><strong>03 ACTIVE</strong><small>3D GEOMETRY</small></div>
@@ -443,6 +449,7 @@ body{
      <div class="stage-bottom-line">COMMAND CHANNEL ESTABLISHED <span>◆</span> SAFE EXECUTION MODE</div>
     </div>
     <div class="hud-stage-footer"><span>INTELLIGENCE SYSTEM</span><strong id="reactorStatus">3D ENGINE INITIALIZING</strong><span>USER CONTROLLED</span></div>
+    <div id="aiBrainStatus" class="plasma-brain-status">AI BRAIN: CHECKING SETUP…</div>
    </section>
 
    <section class="hud-panel hud-chat-panel hud-directive-console" id="aiConsole">
