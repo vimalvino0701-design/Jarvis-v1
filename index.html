@@ -277,7 +277,7 @@ async function checkJarvisAIStatus(){
 }
 async function askJarvisAI(message){
  lastReplyEngine='GEMINI 3.8 FLASH · SAFE MODE';
- $('chatStatus').textContent='JARVIS is reasoning with Gemini 3.8 Flash…';
+ $('chatStatus').textContent='JARVIS is reasoning with Gemini 3.8 Flash · LOW LATENCY MODE…';
  const {data,error}=await supabase.functions.invoke('jarvis-ai',{body:{action:'chat',message}});
  if(error){
   let detail=error.message||'Gemini request failed.';
@@ -295,6 +295,16 @@ function renderChat(messages){
  const log=$('chatLog');log.innerHTML='';
  if(!messages.length){const empty=document.createElement('div');empty.className='muted';empty.textContent='JARVIS online. Type “help” to see available starter commands.';log.appendChild(empty)}
  for(const m of messages){const b=document.createElement('div');b.className='bubble '+(m.role==='user'?'user':'assistant');b.textContent=m.content;log.appendChild(b)}
+ log.scrollTop=log.scrollHeight;
+}
+function appendChatBubble(role,content){
+ const log=$('chatLog');
+ const empty=log.querySelector('.muted');
+ if(empty)empty.remove();
+ const bubble=document.createElement('div');
+ bubble.className='bubble '+(role==='user'?'user':'assistant');
+ bubble.textContent=String(content??'');
+ log.appendChild(bubble);
  log.scrollTop=log.scrollHeight;
 }
 async function saveChatMessage(role,content){
@@ -580,18 +590,20 @@ $('chatForm').addEventListener('submit',async e=>{
  input.value='';$('chatSend').disabled=true;$('chatStatus').textContent='JARVIS is processing…';
  try{
   await saveChatMessage('user',message);
+  appendChatBubble('user',message);
   lastReplyEngine='LOCAL COMMAND ENGINE';
   const reply=await runStarterCommand(message);
   await saveChatMessage('assistant',reply);
-  const {data:messages}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
-  renderChat(messages||[]);$('chatStatus').textContent='Saved · '+lastReplyEngine;
+  appendChatBubble('assistant',reply);
+  $('chatStatus').textContent='Saved · '+lastReplyEngine;
  }catch(err){
   const failure='JARVIS AI: '+(err?.message||'The request failed.');
   try{
    await saveChatMessage('assistant',failure);
-   const {data:messages}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
-   renderChat(messages||[]);
-  }catch(_saveError){}
+   appendChatBubble('assistant',failure);
+  }catch(_saveError){
+   appendChatBubble('assistant',failure);
+  }
   $('chatStatus').textContent='AI needs attention: '+(err?.message||'Unknown error');
  }
  finally{$('chatSend').disabled=false;input.focus()}
