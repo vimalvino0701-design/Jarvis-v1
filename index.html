@@ -18,6 +18,27 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 .chat-panel{margin-top:14px}.chat-log{height:280px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:8px 2px}.bubble{max-width:88%;padding:10px 13px;border:1px solid #17435a;border-radius:10px;background:#071827;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;border-color:#28718a;background:#0c2a3b}.bubble.assistant{align-self:flex-start}.chat-compose{display:flex;gap:9px;margin-top:12px}.chat-compose input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#06121e;color:var(--text)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.workspaces{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:430px){header{padding:15px}.grid{gap:8px}.panel{padding:14px}}
 
 .intel-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:14px 0}.intel-list{display:flex;flex-direction:column;gap:8px}.intel-item{padding:10px 12px;border:1px solid #17394d;border-radius:8px;background:#081927}.intel-item strong{display:block;font-size:13px}.intel-item span{font-size:11px;color:var(--muted)}.intel-empty{color:var(--muted);font-size:13px;padding:8px 0}.agenda-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding:10px 12px;border:1px solid #17394d;border-radius:8px;background:#081927}.agenda-time{font-size:12px;color:var(--cyan);font-variant-numeric:tabular-nums;padding-top:2px}.agenda-content{min-width:0}.agenda-content strong{display:block;font-size:13px;overflow-wrap:anywhere}.agenda-content span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.agenda-kind{color:var(--gold);letter-spacing:.08em;font-size:10px;margin-right:7px}.calendar-link{display:inline-block;margin-top:8px;color:var(--cyan);font-size:13px;text-decoration:none}.calendar-link:hover{text-decoration:underline}.calendar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.calendar-actions .action{padding:8px 11px;font-size:12px}.calendar-events{margin-top:12px;display:flex;flex-direction:column;gap:7px}.calendar-event{padding:9px 10px;border:1px solid #17394d;border-radius:8px;background:#081927}.calendar-event strong{display:block;font-size:12px}.calendar-event span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.calendar-event a{color:var(--cyan);font-size:11px;text-decoration:none}@media(max-width:800px){.intel-grid{grid-template-columns:1fr}}
+
+/* JARVIS HUD layer — lightweight CSS, responsive, no 3D runtime */
+:root{--hud-cyan:#59dcff;--hud-blue:#258dcc;--hud-line:#174e70;--hud-glass:rgba(5,20,35,.88);--hud-muted:#7198b4}
+body{background:radial-gradient(ellipse at 50% 8%,#0b3150 0,transparent 40%),linear-gradient(135deg,#020812,#061523 55%,#020914);background-attachment:fixed}
+#deck{max-width:none;margin:0;padding:0}
+.hud-shell{max-width:1600px;margin:0 auto;padding:18px clamp(12px,2vw,30px) 26px}
+.hud-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 18px;border:1px solid #164969;background:linear-gradient(90deg,#061421ee,#0a2135e8,#061421ee);border-radius:10px;box-shadow:0 0 24px #1684bd16,inset 0 0 22px #1b83b41a}
+.hud-brand{display:flex;align-items:center;gap:12px;min-width:240px}.hud-brand-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--hud-cyan);border-radius:50%;font-size:20px;font-weight:800;color:#effbff;box-shadow:0 0 17px #35bfff55,inset 0 0 15px #35bfff22}.hud-brand-mark span{color:var(--hud-cyan)}.hud-brand-name{letter-spacing:.24em;color:#e9f9ff;font-weight:800}.hud-brand-sub{font-size:9px;letter-spacing:.16em;color:#6ea2c2}.hud-header-center{display:flex;align-items:center;gap:10px;color:#8abbd7;font-size:11px;letter-spacing:.18em}.hud-divider{color:#315e7a}.hud-header-center #connection{font-size:11px;color:#83e9bd;letter-spacing:.12em}.hud-time{text-align:right;min-width:135px}.hud-time div{font-size:22px;line-height:1.1;font-weight:650;letter-spacing:.12em;color:var(--hud-cyan);font-variant-numeric:tabular-nums}.hud-time span{font-size:10px;color:#83a8c0;letter-spacing:.08em}
+.pulse-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#62f3bb;box-shadow:0 0 9px #62f3bb;animation:hudPulse 1.8s infinite}@keyframes hudPulse{50%{opacity:.35;box-shadow:0 0 2px #62f3bb}}
+.hud-title-row{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:28px 2px 18px}.hud-title-row h1{font-size:clamp(28px,4vw,46px);letter-spacing:.18em;margin:2px 0 0;color:#e8f8ff}.hud-title-row h1 span{color:var(--hud-cyan);text-shadow:0 0 18px #34bfff42}.hud-title-row .sub{font-size:12px;color:#789db6;margin:3px 0}.hud-quick-actions{display:flex;flex-wrap:wrap;gap:7px}.hud-quick{padding:8px 12px;border:1px solid #1e5c7d;border-radius:5px;color:#8edfff;text-decoration:none;font-size:10px;letter-spacing:.12em;background:#071827}.hud-quick:hover{border-color:var(--hud-cyan);background:#0a2c43}
+.hud-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}.hud-metric{display:flex;align-items:center;gap:12px;min-height:78px;border:1px solid #164764;border-radius:8px;padding:12px 15px;background:linear-gradient(125deg,#0b2234eF,#061421f2);position:relative;overflow:hidden}.hud-metric:after{content:"";position:absolute;right:-15px;top:-30px;width:90px;height:90px;border:1px solid #1e6b91;border-radius:50%;opacity:.24}.hud-metric-icon{font-size:23px;color:var(--hud-cyan);text-shadow:0 0 12px #35bfff}.hud-metric .label{display:block;font-size:9px;letter-spacing:.13em}.hud-metric strong{display:block;font-size:26px;line-height:1.1;color:#e4f8ff;font-weight:650;font-variant-numeric:tabular-nums}.hud-metric i{margin-left:auto;font-style:normal;font-size:8px;letter-spacing:.1em;color:#5484a0;align-self:end;padding-bottom:2px}.hud-metric-online strong{font-size:19px;color:#86efbd}
+.hud-layout{display:grid;grid-template-columns:minmax(225px,.83fr) minmax(380px,1.55fr) minmax(245px,.9fr);gap:11px;align-items:start}.hud-left,.hud-center,.hud-right{display:flex;flex-direction:column;gap:11px;min-width:0}.hud-panel{border:1px solid #174967;border-radius:8px;background:linear-gradient(145deg,rgba(7,27,44,.95),rgba(3,14,25,.97));box-shadow:0 8px 25px #0004,inset 0 0 22px #0b5b8310;padding:14px;min-width:0;position:relative;overflow:hidden}.hud-panel:before{content:"";position:absolute;left:0;top:0;width:46px;height:1px;background:var(--hud-cyan);box-shadow:0 0 8px var(--hud-cyan)}.hud-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8ac8e9;font-size:9px;letter-spacing:.15em;margin-bottom:12px}.hud-live{color:#67e4b0;font-size:9px;white-space:nowrap}.hud-muted-tag{color:#587f98;font-size:8px;letter-spacing:.08em;text-align:right}
+.hud-core-panel{text-align:center}.ai-orb-button{border:0;background:transparent;cursor:pointer;padding:8px;margin:0 auto;display:block;border-radius:50%}.ai-orb-button:focus-visible{outline:2px solid var(--hud-cyan);outline-offset:5px}.ai-orb{display:block;width:174px;height:174px;position:relative;border-radius:50%;background:radial-gradient(circle,#123e5c 0,#0a263d 35%,#061827 58%,transparent 70%);filter:drop-shadow(0 0 15px #259bdc44)}.orb-ring{position:absolute;border-radius:50%;inset:5px;border:1px solid #41c7ff8c}.orb-ring-a{border-style:dashed;animation:orbSpin 32s linear infinite}.orb-ring-b{inset:18px;border-color:#2f91c8;border-top-color:transparent;border-bottom-color:transparent;animation:orbSpin 18s linear infinite reverse}.orb-ring-c{inset:34px;border-color:#6be4ff99;border-left-color:transparent;animation:orbSpin 12s linear infinite}.orb-center{position:absolute;inset:51px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle,#1a6287,#071a2b 75%);border:1px solid #63ddff;box-shadow:0 0 24px #30bbff52,inset 0 0 18px #55cfff48}.orb-center b{font-size:43px;line-height:1;color:#e6fbff;text-shadow:0 0 14px #5bdcff}.orb-center small{font-size:8px;letter-spacing:.2em;color:#89dfff;margin-top:4px}.orb-caption{font-size:11px;color:#d5f5ff;letter-spacing:.22em}.orb-caption span{display:block;font-size:8px;color:#6799b9;letter-spacing:.16em;margin-top:3px}.orb-status{font-size:9px;color:#6ee5b0;letter-spacing:.07em;padding-top:9px;overflow-wrap:anywhere}.hud-hint{font-size:10px;color:#5f8299;margin:6px 0 0}.telemetry-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid #153850;color:#719ab4;font-size:9px;letter-spacing:.07em}.telemetry-row strong{font-size:9px;color:#b6d9e9;text-align:right}.telemetry-row .telemetry-pending{color:#e4b970}.telemetry-note{font-size:9px;line-height:1.5;color:#65859a;border-top:1px solid #153850;padding-top:9px;margin-top:2px}.hud-workspace-panel .workspaces{display:flex;flex-direction:column;gap:6px}.hud-workspace-panel .workspace{min-height:0;padding:9px 10px;background:#071a29;border:1px solid #17425d;border-radius:5px}.hud-workspace-panel .workspace strong{font-size:11px;letter-spacing:.06em;margin:0}.hud-workspace-panel .workspace span{font-size:8px}.hud-workspace-panel .workspace.active{background:linear-gradient(90deg,#0d3851,#092235);border-color:#45cfff;box-shadow:inset 3px 0 0 #5bdcff,0 0 12px #39c1ff16}.hud-focus{margin:10px 0 0;border-top:1px solid #153850;padding-top:9px;font-size:9px;color:#78c9ec;letter-spacing:.1em}
+.hud-center-stage{padding-bottom:10px}.hud-stage-visual{height:320px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#0b3855 0,rgba(3,19,32,.8) 36%,rgba(3,14,24,.95) 68%)}.stage-grid{position:absolute;inset:0;background-image:linear-gradient(#1e739333 1px,transparent 1px),linear-gradient(90deg,#1e739333 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at center,#000 0,transparent 72%);opacity:.45}.stage-orbit{position:absolute;border-radius:50%;border:1px solid #42caff7a;box-shadow:0 0 12px #22a8e333,inset 0 0 12px #22a8e322}.stage-orbit-one{width:235px;height:235px;border-style:dashed;animation:orbSpin 36s linear infinite}.stage-orbit-two{width:286px;height:286px;border-color:#3197cc80;border-left-color:transparent;border-right-color:transparent;animation:orbSpin 24s linear infinite reverse}.stage-orbit-three{width:340px;height:220px;transform:rotate(-25deg);border-color:#63ddff54;animation:orbSpin 50s linear infinite}.stage-crosshair{position:absolute;width:100%;height:1px;background:linear-gradient(90deg,transparent,#276e91,transparent);top:50%}.stage-crosshair:after{content:"";position:absolute;left:50%;height:320px;width:1px;background:linear-gradient(transparent,#276e91,transparent)}.stage-core{z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;text-shadow:0 0 18px #32bfff77}.stage-core span{font-size:clamp(22px,3vw,35px);font-weight:700;letter-spacing:.2em;color:#d8f7ff}.stage-core small{color:#79cbed;letter-spacing:.18em;font-size:8px;margin-top:8px}.stage-core i{font-style:normal;color:#6de9b1;font-size:8px;letter-spacing:.16em;margin-top:25px}.stage-coordinate{position:absolute;top:18px;font-size:8px;letter-spacing:.1em;color:#6998b4;line-height:1.6}.stage-coordinate b{color:#6fe7b1}.stage-coordinate-left{left:15px}.stage-coordinate-right{right:15px;text-align:right}.stage-bottom-line{position:absolute;bottom:14px;font-size:8px;letter-spacing:.12em;color:#5784a0}.stage-bottom-line span{color:#67e4ff;padding:0 8px}.hud-stage-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 0;color:#608ba7;font-size:8px;letter-spacing:.1em}.hud-stage-footer strong{color:#7beaba;font-size:9px}
+.hud-center .intel-list{max-height:220px;overflow:auto}.hud-center .agenda-row{background:#061725;border-color:#16415c}.hud-activity-panel .activity{font-size:10px;color:#a5c7dc}.hud-calendar-panel .calendar-identity{display:flex;align-items:center;gap:10px;border:1px solid #18435d;background:#071b2a;padding:11px;border-radius:5px;margin-bottom:12px}.calendar-glyph{width:34px;height:34px;border:1px solid #4bcfff;border-radius:6px;display:grid;place-items:center;color:#68ddff;font-size:21px}.calendar-identity strong{display:block;font-size:10px;letter-spacing:.1em;color:#d2f2ff}.calendar-identity small{font-size:8px;color:#7094ad}.calendar-status{font-size:10px;color:#77e6b4;overflow-wrap:anywhere}.hud-calendar-panel .muted{font-size:9px}.hud-calendar-panel .calendar-actions{flex-direction:column}.hud-calendar-panel .calendar-actions .action{width:100%;font-size:9px;padding:8px}.hud-calendar-panel .calendar-events{max-height:250px;overflow:auto}.hud-calendar-panel .calendar-event{background:#071a29;border-color:#173d56}.hud-calendar-panel .calendar-event strong{font-size:10px}.hud-calendar-panel .calendar-event span,.hud-calendar-panel .calendar-event a{font-size:9px}.hud-control-panel .control-status{font-size:9px;color:#85e9bb;letter-spacing:.08em}.hud-wide-action{width:100%;margin-top:8px;font-size:9px;padding:9px}.hud-signout{border-color:#6d4960;color:#d49ab0;background:#251523}
+.hud-chat-panel{margin-top:11px;padding:16px}.hud-chat-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}.hud-chat-heading strong{font-size:13px;letter-spacing:.18em;color:#d8f5ff}.hud-chat-heading .muted{margin:2px 0 8px}.console-chip{padding:6px 9px;border:1px solid #23688a;border-radius:4px;font-size:9px;letter-spacing:.1em;color:#7ddfff}.hud-privacy{background:#061724;border-color:#173b54;margin:9px 0}.hud-privacy strong{font-size:9px;letter-spacing:.1em;color:#a4cee4}.hud-privacy span{font-size:9px;line-height:1.5;color:#7697ac}.hud-privacy a{color:#7ddfff}.hud-chat-panel .chat-log{height:230px;background:rgba(2,10,18,.5);border:1px solid #14364d;border-radius:5px;padding:12px;margin-top:10px}.hud-chat-panel .bubble{font-size:12px;border-radius:5px}.hud-chat-panel .chat-compose{align-items:center;padding:7px;border:1px solid #236486;border-radius:6px;background:#041522}.chat-prompt-mark{font-size:23px;color:#53d6ff;padding:0 7px}.hud-chat-panel .chat-compose input{border:0;background:transparent;outline:none;font-size:12px}.hud-chat-panel .chat-compose .action{font-size:9px;letter-spacing:.1em;white-space:nowrap;padding:10px 13px}.hud-chat-status{margin:8px 2px 0}.hud-footer{text-align:center;color:#4e7793;font-size:8px;letter-spacing:.17em;padding:21px 8px 8px}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+@media(max-width:1100px){.hud-layout{grid-template-columns:minmax(210px,.8fr) minmax(340px,1.4fr)}.hud-right{grid-column:1/-1;display:grid;grid-template-columns:1.2fr .8fr}.hud-calendar-panel{grid-row:span 2}}
+@media(max-width:760px){.hud-shell{padding:10px}.hud-header{flex-wrap:wrap}.hud-header-center{order:3;width:100%;justify-content:center}.hud-brand{min-width:0}.hud-title-row{align-items:flex-start;flex-direction:column}.hud-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hud-layout{grid-template-columns:1fr}.hud-left,.hud-right{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hud-workspace-panel,.hud-calendar-panel{grid-column:1/-1}.hud-center-stage .hud-stage-visual{height:280px}}
+@media(max-width:480px){.hud-left,.hud-right{display:flex}.hud-time{min-width:110px}.hud-time div{font-size:18px}.hud-metric{padding:10px;gap:8px}.hud-metric i{display:none}.hud-metric strong{font-size:22px}.hud-metric .label{font-size:8px}.hud-quick-actions{width:100%}.hud-quick{flex:1;text-align:center}.stage-orbit-one{width:190px;height:190px}.stage-orbit-two{width:230px;height:230px}.stage-orbit-three{width:270px;height:180px}.hud-stage-footer{font-size:7px}.hud-chat-heading{align-items:flex-start}.console-chip{font-size:7px}.hud-chat-panel .chat-compose .action{padding:10px 8px}}
+
 </style>
 </head>
 <body>
@@ -30,24 +51,112 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 <button class="action" id="signIn">INITIALIZE SESSION</button><p class="error" id="loginError"></p><p class="muted">Your credentials are sent directly to Supabase Auth. They are not stored in this page.</p>
 </section>
 <section id="deck" class="hidden">
-<div class="eyebrow">PERSONAL ARTIFICIAL INTELLIGENCE SYSTEM</div><h1>COMMAND DECK</h1><p class="sub">All systems converge here. Select a workspace to focus your operations.</p>
-<div class="grid">
-<div class="panel"><div class="label">Active workspaces</div><div class="metric" id="workspaceCount">—</div></div>
-<div class="panel"><div class="label">Open tasks</div><div class="metric" id="taskCount">—</div></div>
-<div class="panel"><div class="label">Pending approvals</div><div class="metric" id="approvalCount">—</div></div>
-<div class="panel"><div class="label">System status</div><div class="metric" style="font-size:20px">ONLINE</div></div>
-</div>
+<div class="hud-shell">
+ <header class="hud-header">
+  <div class="hud-brand">
+   <div class="hud-brand-mark">J<span>A</span></div>
+   <div><div class="hud-brand-name">J.A.R.V.I.S.</div><div class="hud-brand-sub">PERSONAL INTELLIGENCE NETWORK</div></div>
+  </div>
+  <div class="hud-header-center"><span class="pulse-dot"></span><span>COMMAND DECK</span><span class="hud-divider">/</span><span id="connection">● CORE CONNECTING</span></div>
+  <div class="hud-time"><div id="hudClock">--:--:--</div><span id="hudDate">Synchronizing local time</span></div>
+ </header>
 
-<div class="intel-grid">
- <div class="panel"><h2 class="section-title">DAILY INTELLIGENCE · TODAY'S COMMAND TIMELINE</h2><p class="muted" id="intelDate">Synchronizing today's schedule…</p><div id="dailyTasks" class="intel-list"><div class="intel-empty">Loading tasks and calendar events…</div></div></div>
- <div class="panel"><h2 class="section-title">CALENDAR LINK</h2><div class="metric" style="font-size:19px">CHATGPT CONNECTED</div><p class="muted">Google Calendar is connected to ChatGPT. JARVIS uses a separate secure Google OAuth connection; authorize it below to read your events directly.</p><p class="muted" id="calendarJarvisStatus">JARVIS WEBSITE: CHECKING CONNECTION…</p><a class="calendar-link" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Open Google Calendar ↗</a><p class="muted" style="margin-top:12px">JARVIS only reads events after you authorize its separate connection. It does not copy events into Supabase or modify your Google Calendar.</p><div class="calendar-actions"><button class="action" id="calendarConnect">CONNECT JARVIS</button><button class="action" id="calendarRefresh" type="button">REFRESH EVENTS</button><button class="action hidden" id="calendarDisconnect" type="button">DISCONNECT</button></div><p class="muted" id="calendarInfo" style="margin-top:10px">Google access is requested only when you choose Connect JARVIS.</p><div id="calendarEvents" class="calendar-events"><div class="intel-empty">Upcoming events will appear here after JARVIS is connected.</div></div></div>
+ <div class="hud-title-row">
+  <div><div class="eyebrow">ALL SYSTEMS CONVERGE HERE</div><h1>COMMAND <span>DECK</span></h1><p class="sub">Operational overview · Intelligence · Workspace control</p></div>
+  <div class="hud-quick-actions"><a class="hud-quick" href="#dailyPanel">DAILY INTEL</a><a class="hud-quick" href="#calendarPanel">CALENDAR</a><a class="hud-quick" href="#aiConsole">AI CONSOLE</a></div>
+ </div>
+
+ <div class="hud-metrics">
+  <div class="hud-metric"><span class="hud-metric-icon">◈</span><div><span class="label">ACTIVE WORKSPACES</span><strong id="workspaceCount">—</strong></div><i>NETWORK</i></div>
+  <div class="hud-metric"><span class="hud-metric-icon">▤</span><div><span class="label">OPEN TASKS</span><strong id="taskCount">—</strong></div><i>TRACKED</i></div>
+  <div class="hud-metric"><span class="hud-metric-icon">◇</span><div><span class="label">PENDING APPROVALS</span><strong id="approvalCount">—</strong></div><i>AWAITING</i></div>
+  <div class="hud-metric hud-metric-online"><span class="hud-metric-icon">●</span><div><span class="label">CORE STATUS</span><strong>ONLINE</strong></div><i>CONNECTED</i></div>
+ </div>
+
+ <div class="hud-layout">
+  <aside class="hud-left">
+   <section class="hud-panel hud-core-panel">
+    <div class="hud-panel-heading"><span>01 / NEURAL CORE</span><span class="hud-live">● LIVE</span></div>
+    <button class="ai-orb-button" id="aiCoreButton" type="button" aria-label="Focus JARVIS AI conversation" title="Open AI console">
+     <span class="ai-orb"><span class="orb-ring orb-ring-a"></span><span class="orb-ring orb-ring-b"></span><span class="orb-ring orb-ring-c"></span><span class="orb-center"><b>J</b><small>AI CORE</small></span></span>
+    </button>
+    <div class="orb-caption">J.A.R.V.I.S. <span>INTELLIGENCE ENGINE</span></div>
+    <div class="orb-status" id="aiBrainStatus">AI BRAIN: CHECKING SETUP…</div>
+    <p class="hud-hint">Select the core to open the conversation console.</p>
+   </section>
+
+   <section class="hud-panel">
+    <div class="hud-panel-heading"><span>02 / LOCAL SYSTEM</span><span class="hud-muted-tag">COMPANION PENDING</span></div>
+    <div class="telemetry-row"><span>HOST DEVICE</span><strong>WINDOWS PC</strong></div>
+    <div class="telemetry-row"><span>LIVE CPU / RAM</span><strong class="telemetry-pending">NOT CONNECTED</strong></div>
+    <div class="telemetry-row"><span>GPU / STORAGE</span><strong class="telemetry-pending">NOT CONNECTED</strong></div>
+    <div class="telemetry-note">Live hardware readings require a secure local companion application. No device readings are being simulated.</div>
+   </section>
+
+   <section class="hud-panel hud-workspace-panel">
+    <div class="hud-panel-heading"><span>03 / WORKSPACES</span><span class="hud-muted-tag">SELECT FOCUS</span></div>
+    <div class="workspaces" id="workspaces"></div>
+    <p class="hud-focus" id="selectedWorkspace">FOCUS: PERSONAL OS</p>
+   </section>
+  </aside>
+
+  <div class="hud-center">
+   <section class="hud-panel hud-center-stage">
+    <div class="hud-panel-heading"><span>04 / COMMAND ENVIRONMENT</span><span class="hud-live">● CORE LINK ACTIVE</span></div>
+    <div class="hud-stage-visual">
+     <div class="stage-crosshair"></div><div class="stage-orbit stage-orbit-one"></div><div class="stage-orbit stage-orbit-two"></div><div class="stage-orbit stage-orbit-three"></div>
+     <div class="stage-grid"></div>
+     <div class="stage-core"><span>J.A.R.V.I.S.</span><small>PERSONAL AI SYSTEM</small><i>AWAITING DIRECTIVE</i></div>
+     <div class="stage-coordinate stage-coordinate-left">NEURAL NETWORK<br><b>ACTIVE</b></div>
+     <div class="stage-coordinate stage-coordinate-right">SECURE SESSION<br><b>AUTHENTICATED</b></div>
+     <div class="stage-bottom-line">COMMAND CHANNEL ESTABLISHED <span>◆</span> SAFE EXECUTION MODE</div>
+    </div>
+    <div class="hud-stage-footer"><span>INTELLIGENCE SYSTEM</span><strong>READY FOR INPUT</strong><span>USER CONTROLLED</span></div>
+   </section>
+
+   <section class="hud-panel" id="dailyPanel">
+    <div class="hud-panel-heading"><span>05 / DAILY INTELLIGENCE · TASK RADAR</span><span class="hud-muted-tag" id="intelDate">Synchronizing today's schedule…</span></div>
+    <div id="dailyTasks" class="intel-list"><div class="intel-empty">Loading tasks and calendar events…</div></div>
+   </section>
+
+   <section class="hud-panel hud-activity-panel">
+    <div class="hud-panel-heading"><span>06 / RECENT ACTIVITY</span><span class="hud-muted-tag">WORKSPACE FEED</span></div>
+    <div id="activity"><span class="muted">Awaiting system data…</span></div>
+   </section>
+  </div>
+
+  <aside class="hud-right">
+   <section class="hud-panel hud-calendar-panel" id="calendarPanel">
+    <div class="hud-panel-heading"><span>07 / CALENDAR LINK</span><span class="hud-live">● GOOGLE</span></div>
+    <div class="calendar-identity"><span class="calendar-glyph">▦</span><div><strong>GOOGLE CALENDAR</strong><small>SECURE EXTERNAL CONNECTION</small></div></div>
+    <p class="muted">JARVIS uses its own secure Google connection. ChatGPT's Calendar connection is separate.</p>
+    <p class="calendar-status" id="calendarJarvisStatus">JARVIS WEBSITE: CHECKING CONNECTION…</p>
+    <a class="calendar-link" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">OPEN GOOGLE CALENDAR ↗</a>
+    <div class="calendar-actions"><button class="action" id="calendarConnect">CONNECT JARVIS</button><button class="action" id="calendarRefresh" type="button">REFRESH EVENTS</button><button class="action hidden" id="calendarDisconnect" type="button">DISCONNECT</button></div>
+    <p class="muted" id="calendarInfo">Google access is requested only when you choose Connect JARVIS.</p>
+    <div id="calendarEvents" class="calendar-events"><div class="intel-empty">Upcoming events will appear here after JARVIS is connected.</div></div>
+   </section>
+
+   <section class="hud-panel hud-control-panel">
+    <div class="hud-panel-heading"><span>08 / COMMAND CONTROLS</span><span class="hud-muted-tag">OWNER ACCESS</span></div>
+    <div class="control-status"><span class="pulse-dot"></span> COMMAND DECK LINKED</div>
+    <p class="muted">Workspace navigation and live operational summaries are active.</p>
+    <button class="action hud-wide-action" id="refresh">REFRESH SYSTEM</button>
+    <button class="action hud-wide-action hud-signout" id="signOut">SIGN OUT</button>
+   </section>
+  </aside>
+ </div>
+
+ <section class="hud-panel hud-chat-panel" id="aiConsole">
+  <div class="hud-panel-heading"><span>09 / JARVIS CONVERSATION CONSOLE</span><span class="hud-live">● ENCRYPTED SESSION</span></div>
+  <div class="hud-chat-heading"><div><strong>DIRECTIVE INPUT</strong><p class="muted">Natural language · Reasoning · Explicit saved-memory context</p></div><span class="console-chip">GEMINI 3.8 FLASH</span></div>
+  <div class="intel-item hud-privacy"><strong>MEMORY-AWARE SAFE MODE</strong><span>Gemini receives your current message and may receive up to five relevant, explicitly saved, non-sensitive memories from the selected workspace. Previous chat history, tasks, Calendar events, files and other workspace records are not sent. A server-side filter excludes known sensitive content. Do not type personal, financial, medical, confidential, customer, vehicle or credential details. Google may use unpaid-tier prompts and replies to improve products, and human reviewers may process them. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">GOOGLE AI DATA TERMS ↗</a></span></div>
+  <div id="chatLog" class="chat-log"><span class="muted">Initializing secure conversation…</span></div>
+  <form id="chatForm" class="chat-compose"><span class="chat-prompt-mark">›</span><input id="chatInput" autocomplete="off" placeholder="Enter a directive for JARVIS…" aria-label="Message JARVIS"><button class="action" id="chatSend" type="submit">TRANSMIT ↗</button></form>
+  <p class="muted hud-chat-status" id="chatStatus">Conversation is private to your JARVIS account.</p>
+ </section>
+ <footer class="hud-footer">J.A.R.V.I.S. CORE · COMMAND DECK HUD · OWNER CONTROL ENABLED · BUILD 0.2</footer>
 </div>
-<h2 class="section-title">OPERATIONAL WORKSPACES</h2><div class="workspaces" id="workspaces"></div>
-<div class="columns">
-<div class="panel"><h2 class="section-title">RECENT ACTIVITY</h2><div id="activity"><span class="muted">Awaiting system data…</span></div></div>
-<div class="panel"><h2 class="section-title">JARVIS CORE</h2><p>Command Deck connection established. Workspace navigation and live operational summaries are active.</p><p class="muted" id="selectedWorkspace">FOCUS: PERSONAL OS</p><button class="action" id="refresh">REFRESH SYSTEM</button> <button class="action" id="signOut">SIGN OUT</button><p class="muted" style="margin-top:18px">Voice control, assistant conversation and approval actions are scheduled for subsequent development stages.</p></div>
-</div>
-<div class="panel chat-panel"><h2 class="section-title">JARVIS AI BRAIN</h2><p class="muted">Gemini 3.8 Flash · Reasoning chat · Existing JARVIS commands remain active</p><p class="muted" id="aiBrainStatus">AI BRAIN: CHECKING SETUP…</p><div class="intel-item"><strong>MEMORY-AWARE SAFE MODE — READ BEFORE CHATTING</strong><span>Gemini receives your current message and may receive up to five relevant, explicitly saved, non-sensitive memories from the selected workspace. Previous chat history, tasks, Calendar events, files and other workspace records are not sent. A server-side filter excludes known sensitive content. Do not type personal, financial, medical, confidential, customer, vehicle or credential details. Google may use unpaid-tier prompts and replies to improve products, and human reviewers may process them. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Google AI data terms ↗</a></span></div><div id="chatLog" class="chat-log"><span class="muted">Initializing secure conversation…</span></div><form id="chatForm" class="chat-compose"><input id="chatInput" autocomplete="off" placeholder="Talk to JARVIS… (try: explain, plan, brainstorm)" aria-label="Message JARVIS"><button class="action" id="chatSend" type="submit">SEND</button></form><p class="muted" id="chatStatus">Conversation is private to your JARVIS account.</p></div>
 </section>
 </main>
 <footer>J.A.R.V.I.S. CORE · PRIVATE COMMAND SYSTEM · BUILD 0.1</footer>
@@ -702,5 +811,19 @@ try{
  showDeck(false);
  $('loginError').textContent='Session restore error: '+(err?.message||String(err));
 }
+
+function updateHudClock(){
+ const now=new Date();
+ const clock=$('hudClock'),date=$('hudDate');
+ if(clock)clock.textContent=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+ if(date)date.textContent=now.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+}
+updateHudClock();
+setInterval(updateHudClock,1000);
+$('aiCoreButton')?.addEventListener('click',()=>{
+ $('aiConsole')?.scrollIntoView({behavior:'smooth',block:'center'});
+ $('chatInput')?.focus({preventScroll:true});
+ $('chatStatus').textContent='AI console focused. Enter a directive for JARVIS.';
+});
 </script>
 </body></html>
