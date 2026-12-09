@@ -731,7 +731,7 @@ async function askJarvisAI(message,onToken){
    try{payload=JSON.parse(raw)}catch(_parseError){return}
    if(payload?.error?.message)throw new Error(payload.error.message);
    const parts=payload?.candidates?.[0]?.content?.parts||[];
-   const chunk=parts.map(part=>typeof part?.text==='string'?part.text:'').join('');
+   const chunk=parts.filter(part=>part?.thought!==true).map(part=>typeof part?.text==='string'?part.text:'').join('');
    if(!chunk)return;
    if(firstToken){
     firstToken=false;
