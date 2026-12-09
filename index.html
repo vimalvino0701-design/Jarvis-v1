@@ -270,6 +270,17 @@ body{
 .hud-center #dailyPanel{order:3}
 .hud-center .hud-activity-panel{order:4}
 @media(max-width:760px){.ai-output-stage{min-height:180px}.directive-mode{flex:1;text-align:center}.hud-directive-console .chat-compose .action{min-width:90px}}
+.voice-directive-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 8px;padding:8px 10px;border:1px solid #203f68;border-radius:5px;background:linear-gradient(90deg,rgba(5,21,39,.95),rgba(22,16,50,.85))}
+.voice-language-label{font-size:8px;letter-spacing:.12em;color:#7598b8}
+.voice-language{background:#081b31;color:#bceeff;border:1px solid #2d668c;border-radius:4px;padding:7px;font-size:8px;letter-spacing:.08em}
+.voice-button{border:1px solid #4c83b4;border-radius:4px;background:linear-gradient(120deg,#123c5d,#35205c);color:#c9f4ff;padding:8px 12px;font-size:8px;letter-spacing:.12em;cursor:pointer}
+.voice-button:hover,.voice-button.is-listening{border-color:#68f1ff;box-shadow:0 0 14px rgba(79,216,255,.24);color:#fff}
+.voice-button.is-listening{background:linear-gradient(120deg,#0a687e,#5b1d70);animation:voicePulse .9s ease-in-out infinite alternate}
+.voice-button:disabled{opacity:.5;cursor:not-allowed}
+.voice-mic-icon{font-size:13px;margin-right:6px;color:#7ff4ff}
+.voice-state{font-size:8px;letter-spacing:.1em;color:#7ce8bd;margin-left:auto}
+@keyframes voicePulse{to{filter:brightness(1.45)}}
+@media(max-width:480px){.voice-directive-row{gap:6px}.voice-language-label{width:100%}.voice-state{width:100%;margin-left:0}}
 </style>
 </head>
 <body>
@@ -366,6 +377,12 @@ body{
    <div class="ai-output-text" id="aiOutputText">Command channel established. Select a quick directive or enter your own instruction.</div>
   </div>
   <div class="intel-item hud-privacy"><strong>MEMORY-AWARE SAFE MODE</strong><span>Gemini receives your current directive and may receive up to five relevant, explicitly saved, non-sensitive memories from the selected workspace. Previous chat history, tasks, Calendar events, files and other workspace records are not sent. Do not enter confidential or sensitive information. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">GOOGLE AI DATA TERMS ↗</a></span></div>
+  <div class="voice-directive-row">
+   <label class="voice-language-label" for="voiceLanguage">VOICE LANGUAGE</label>
+   <select id="voiceLanguage" class="voice-language"><option value="en-IN">ENGLISH · INDIA</option><option value="ta-IN">TAMIL · INDIA</option></select>
+   <button type="button" class="voice-button" id="voiceInputBtn"><span class="voice-mic-icon">◉</span> PUSH TO TALK</button>
+   <span class="voice-state" id="voiceState">MIC STANDBY</span>
+  </div>
   <form id="chatForm" class="chat-compose"><span class="chat-prompt-mark">›</span><input id="chatInput" autocomplete="off" placeholder="Enter command or directive · press Enter to transmit…" aria-label="JARVIS directive"><button class="action" id="chatSend" type="submit">EXECUTE ↗</button></form>
   <p class="muted hud-chat-status" id="chatStatus">Command channel ready. JARVIS is awaiting your directive.</p>
  </section>
@@ -1099,6 +1116,77 @@ document.querySelectorAll('[data-draft]').forEach(button=>{
   $('chatStatus').textContent='Directive template loaded · edit it, then press EXECUTE.';
  });
 });
+function initVoiceDirective(){
+ const button=$('voiceInputBtn');
+ const state=$('voiceState');
+ const input=$('chatInput');
+ if(!button||!state||!input)return;
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  button.disabled=true;
+  button.textContent='VOICE NOT SUPPORTED';
+  state.textContent='USE TEXT DIRECTIVES';
+  return;
+ }
+ let recognition=null;
+ let listening=false;
+ button.addEventListener('click',()=>{
+  if(listening){try{recognition?.stop()}catch(_error){}return;}
+  try{
+   recognition=new SpeechRecognition();
+   recognition.lang=$('voiceLanguage')?.value||'en-IN';
+   recognition.continuous=false;
+   recognition.interimResults=true;
+   recognition.maxAlternatives=1;
+   let finalText='';
+   recognition.onstart=()=>{
+    listening=true;
+    button.classList.add('is-listening');
+    button.innerHTML='<span class="voice-mic-icon">◉</span> LISTENING · STOP';
+    state.textContent='SPEAK NOW';
+    setReactorState('listening');
+    $('chatStatus').textContent='Voice capture is active in your browser. Nothing is sent until you press EXECUTE.';
+   };
+   recognition.onresult=(event)=>{
+    let interim='';
+    for(let index=event.resultIndex;index<event.results.length;index++){
+     const transcript=event.results[index][0]?.transcript||'';
+     if(event.results[index].isFinal)finalText+=transcript;
+     else interim+=transcript;
+    }
+    input.value=(finalText||interim).trim();
+    if(finalText.trim()){
+     setAiDirective(finalText.trim());
+     setAiOutputState('VOICE DIRECTIVE CAPTURED');
+     state.textContent='READY TO EXECUTE';
+     $('chatStatus').textContent='Voice directive captured. Review the text, then press EXECUTE.';
+    }else if(interim){
+     state.textContent='CAPTURING…';
+     $('chatStatus').textContent='Hearing: '+interim;
+    }
+   };
+   recognition.onerror=(event)=>{
+    state.textContent='MIC ERROR · '+String(event.error||'UNKNOWN').toUpperCase();
+    $('chatStatus').textContent='Voice input did not complete. You can type the directive instead.';
+   };
+   recognition.onend=()=>{
+    listening=false;
+    button.classList.remove('is-listening');
+    button.innerHTML='<span class="voice-mic-icon">◉</span> PUSH TO TALK';
+    if(state.textContent==='SPEAK NOW'||state.textContent==='CAPTURING…')state.textContent='MIC STANDBY';
+    setReactorState(pendingApprovalCount>0?'approval':'idle');
+   };
+   recognition.start();
+  }catch(error){
+   listening=false;
+   button.classList.remove('is-listening');
+   button.innerHTML='<span class="voice-mic-icon">◉</span> PUSH TO TALK';
+   state.textContent='VOICE INPUT UNAVAILABLE';
+   $('chatStatus').textContent=error?.message||'Browser voice input could not start.';
+  }
+ });
+}
+initVoiceDirective();
 $('signIn').addEventListener('click',async()=>{
  const button=$('signIn');
  $('loginError').textContent='';
