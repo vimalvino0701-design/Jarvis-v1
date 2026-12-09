@@ -173,3 +173,7 @@ begin
     end if;
   end if;
 end $$;
+
+-- Cover the new foreign keys flagged by the first performance advisory pass.
+create index if not exists jarvis_events_actor_id_idx on public.jarvis_events(actor_id) where actor_id is not null;
+create index if not exists jarvis_runtime_state_workspace_id_idx on public.jarvis_runtime_state(workspace_id);
