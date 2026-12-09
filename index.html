@@ -1020,5 +1020,70 @@ $('aiCoreButton')?.addEventListener('click',()=>{
  $('chatInput')?.focus({preventScroll:true});
  $('chatStatus').textContent='AI console focused. Enter a directive for JARVIS.';
 });
+async function initJarvisReactor3D(){
+ const wrap=$('reactor3dWrap');
+ const canvas=$('reactor3dCanvas');
+ const status=$('reactorStatus');
+ if(!wrap||!canvas)return;
+ const useFallback=()=>{
+  wrap.classList.add('is-fallback');
+  const fallback=$('reactor3dFallback');
+  if(fallback)fallback.hidden=false;
+  if(status)status.textContent='HOLOGRAM FALLBACK ACTIVE';
+  const label=wrap.querySelector('.reactor-core-label i');
+  if(label)label.textContent='LIGHTWEIGHT CORE ACTIVE';
+ };
+ try{
+  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:false,powerPreference:'low-power',stencil:false,depth:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
+  renderer.setClearColor(0x000000,0);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.15;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(34,1,.1,40);
+  camera.position.set(0,0,6.2);
+  const reactor=new THREE.Group();scene.add(reactor);
+  scene.add(new THREE.AmbientLight(0x8bcaff,.78));
+  const cyanLight=new THREE.PointLight(0x44eaff,32,9);cyanLight.position.set(-2.1,1.8,2.8);scene.add(cyanLight);
+  const violetLight=new THREE.PointLight(0x9660ff,28,8);violetLight.position.set(2,-1.4,1.8);scene.add(violetLight);
+  const backLight=new THREE.PointLight(0x1b8fff,22,7);backLight.position.set(0,1,-2.2);scene.add(backLight);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.91,40,28),new THREE.MeshStandardMaterial({color:0x12569b,emissive:0x073f91,emissiveIntensity:1.15,metalness:.72,roughness:.24}));
+  reactor.add(core);
+  const innerGlow=new THREE.Mesh(new THREE.SphereGeometry(.58,32,22),new THREE.MeshBasicMaterial({color:0x20bce9,transparent:true,opacity:.16,side:THREE.BackSide}));reactor.add(innerGlow);
+  const wireShell=new THREE.Mesh(new THREE.SphereGeometry(1.015,28,18),new THREE.MeshBasicMaterial({color:0x9a85ff,wireframe:true,transparent:true,opacity:.22}));reactor.add(wireShell);
+  const latitude=new THREE.Group();reactor.add(latitude);
+  for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.03+i*.018,.0045,4,72),new THREE.MeshBasicMaterial({color:i%2?0x986bff:0x61efff,transparent:true,opacity:.38}));ring.rotation.x=Math.PI/2+(i-2)*.09;latitude.add(ring)}
+  function makeRing(radius,tube,color,opacity,tiltX,tiltY){const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,tube,5,112),new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));ring.rotation.set(tiltX,tiltY,0);reactor.add(ring);return ring}
+  const ringA=makeRing(1.34,.014,0x62edff,.92,1.16,.22);
+  const ringB=makeRing(1.52,.009,0xa57aff,.86,.36,1.03);
+  const ringC=makeRing(1.16,.008,0xff8bdb,.8,1.49,-.58);
+  const scanArc=new THREE.Mesh(new THREE.TorusGeometry(1.42,.023,6,84,Math.PI*1.18),new THREE.MeshBasicMaterial({color:0xc6faff,transparent:true,opacity:.88}));scanArc.rotation.set(.98,.4,.25);reactor.add(scanArc);
+  function makeMarker(color,size){return new THREE.Mesh(new THREE.SphereGeometry(size,12,8),new THREE.MeshBasicMaterial({color}))}
+  const markerA=new THREE.Group();markerA.rotation.set(1.16,.22,0);reactor.add(markerA);const dotA=makeMarker(0x9effff,.058);dotA.position.set(1.34,0,0);markerA.add(dotA);
+  const markerB=new THREE.Group();markerB.rotation.set(.36,1.03,0);reactor.add(markerB);const dotB=makeMarker(0xc1a0ff,.045);dotB.position.set(1.52,0,0);markerB.add(dotB);
+  const markerC=new THREE.Group();markerC.rotation.set(1.49,-.58,0);reactor.add(markerC);const dotC=makeMarker(0xffb5e9,.036);dotC.position.set(1.16,0,0);markerC.add(dotC);
+  const dustPositions=new Float32Array(210*3);
+  for(let i=0;i<210;i++){const y=1-2*(i+.5)/210;const radius=Math.sqrt(Math.max(0,1-y*y))*1.9;const angle=i*2.399963229728653;dustPositions[i*3]=Math.cos(angle)*radius;dustPositions[i*3+1]=y*1.9;dustPositions[i*3+2]=Math.sin(angle)*radius}
+  const dustGeometry=new THREE.BufferGeometry();dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+  const dust=new THREE.Points(dustGeometry,new THREE.PointsMaterial({color:0x62dfff,size:.018,transparent:true,opacity:.7,sizeAttenuation:true}));scene.add(dust);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.18,.055,48,1,true),new THREE.MeshBasicMaterial({color:0x278dc8,wireframe:true,transparent:true,opacity:.48}));base.position.y=-1.48;reactor.add(base);
+  const baseRing=new THREE.Mesh(new THREE.TorusGeometry(1.12,.012,5,96),new THREE.MeshBasicMaterial({color:0x76f3ff,transparent:true,opacity:.78}));baseRing.rotation.x=Math.PI/2;baseRing.position.y=-1.46;reactor.add(baseRing);
+  const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false;
+  let targetX=0,targetY=0,lastFrame=0;
+  wrap.addEventListener('pointermove',(event)=>{const rect=wrap.getBoundingClientRect();targetY=((event.clientX-rect.left)/rect.width-.5)*.5;targetX=((event.clientY-rect.top)/rect.height-.5)*-.3},{passive:true});
+  wrap.addEventListener('pointerleave',()=>{targetX=0;targetY=0},{passive:true});
+  function resize(){const rect=wrap.getBoundingClientRect();const width=Math.max(1,Math.floor(rect.width));const height=Math.max(1,Math.floor(rect.height));renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();if(reducedMotion)renderer.render(scene,camera)}
+  const observer=new ResizeObserver(resize);observer.observe(wrap);resize();
+  const clock=new THREE.Clock();
+  function animate(now){if(document.hidden)return;if(now-lastFrame<32)return;lastFrame=now;const elapsed=Math.min(clock.getDelta(),.05);reactor.rotation.y+=elapsed*.12;reactor.rotation.x+=(targetX-reactor.rotation.x)*.025;reactor.rotation.z+=(targetY-reactor.rotation.z)*.025;ringA.rotation.z+=elapsed*.24;ringB.rotation.z-=elapsed*.17;ringC.rotation.z+=elapsed*.32;scanArc.rotation.z+=elapsed*.58;markerA.rotation.y+=elapsed*.36;markerB.rotation.x+=elapsed*.27;markerC.rotation.z+=elapsed*.31;dust.rotation.y-=elapsed*.025;const pulse=1+Math.sin(now*.0012)*.012;core.scale.setScalar(pulse);innerGlow.scale.setScalar(1+Math.sin(now*.0012)*.035);renderer.render(scene,camera)}
+  if(reducedMotion){renderer.render(scene,camera)}else{renderer.setAnimationLoop(animate)}
+  if(status)status.textContent='WEBGL REACTOR ACTIVE · THREE.JS r187';
+  const label=wrap.querySelector('.reactor-core-label i');if(label)label.textContent='HOLOGRAPHIC CORE ONLINE';
+  wrap.dataset.renderer='webgl';
+ }catch(error){console.warn('JARVIS 3D reactor unavailable; using CSS fallback.',error?.message||error);useFallback()}
+}
+initJarvisReactor3D();
 </script>
 </body></html>
