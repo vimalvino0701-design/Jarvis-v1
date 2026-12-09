@@ -264,8 +264,8 @@ async function checkJarvisAIStatus(){
   const {data,error}=await supabase.functions.invoke('jarvis-ai',{body:{action:'status'}});
   if(error)throw error;
   if(data?.configured){
-   badge.textContent='AI BRAIN: READY · GEMINI 3.8 FLASH · SAFE MODE';
-   $('chatStatus').textContent='Gemini ready · current message only · no private JARVIS context is sent.';
+   badge.textContent='AI BRAIN: KEY DETECTED · LIVE TEST ON SEND';
+   $('chatStatus').textContent='Gemini API key detected. A live model response is verified when you send a general question. Only that current message is sent.';
   }else{
    badge.textContent='AI BRAIN: API KEY REQUIRED';
    $('chatStatus').textContent='Add GEMINI_API_KEY in Supabase Edge Function Secrets to activate Gemini. The AI key stays server-side.';
@@ -277,19 +277,33 @@ async function checkJarvisAIStatus(){
 }
 async function askJarvisAI(message){
  lastReplyEngine='GEMINI 3.8 FLASH · SAFE MODE';
- $('chatStatus').textContent='JARVIS is reasoning with Gemini 3.8 Flash · LOW LATENCY MODE…';
- const {data,error}=await supabase.functions.invoke('jarvis-ai',{body:{action:'chat',message}});
- if(error){
-  let detail=error.message||'Gemini request failed.';
-  const response=error.context;
-  if(response&&typeof response.clone==='function'){
-   try{const payload=await response.clone().json();if(payload?.error)detail=payload.error;}catch(_parseError){}
+ $('chatStatus').textContent='Connecting to Gemini 3.8 Flash…';
+ const slowNotice=setTimeout(()=>{
+  $('chatStatus').textContent='Gemini is still working. Keep this tab open; this request can take up to 90 seconds.';
+ },10000);
+ const startedAt=Date.now();
+ try{
+  const {data,error}=await supabase.functions.invoke('jarvis-ai',{
+   body:{action:'chat',message},
+   timeout:90000
+  });
+  if(error){
+   let detail=error.message||'Gemini request failed.';
+   const response=error.context;
+   if(response&&typeof response.clone==='function'){
+    try{const payload=await response.clone().json();if(payload?.error)detail=payload.error;}catch(_parseError){}
+   }
+   if(Date.now()-startedAt>=89000||/abort|timeout/i.test(detail)){
+    detail='Gemini did not respond within 90 seconds. Try again; your message was not converted into a JARVIS action.';
+   }
+   throw new Error(detail);
   }
-  throw new Error(detail);
+  if(data?.error)throw new Error(data.error);
+  if(!data?.answer)throw new Error('Gemini returned no answer. Try rephrasing your message.');
+  return data.answer;
+ }finally{
+  clearTimeout(slowNotice);
  }
- if(data?.error)throw new Error(data.error);
- if(!data?.answer)throw new Error('Gemini returned no answer. Try again.');
- return data.answer;
 }
 function renderChat(messages){
  const log=$('chatLog');log.innerHTML='';
@@ -562,7 +576,7 @@ async function runStarterCommand(input){
    return 'I found '+memories.length+' saved '+(memories.length===1?'memory':'memories')+' in this workspace:\n'+memories.map((m,i)=>(i+1)+'. '+(m.content||m.title)).join('\n')+'\n\nThese are retrieved from your saved workspace memory, not guessed.';
   }catch(err){return 'I could not retrieve workspace memories: '+err.message}
  }
- if(/^(help|commands|what can you do)\\b/.test(low))return [
+ if(/^(help|commands|what can you do)\b/.test(low))return [
   'Starter commands:',
   '• “status” — show task and approval counts',
   '• “show workspaces” — list active workspaces',
@@ -582,11 +596,11 @@ async function runStarterCommand(input){
  ].join('\\n');
  if(low.includes('status'))return 'System online. Active workspaces: '+$('workspaceCount').textContent+'. Open tasks: '+$('taskCount').textContent+'. Pending approvals: '+$('approvalCount').textContent+'. Current focus: '+$('selectedWorkspace').textContent.replace('FOCUS: ','')+'.';
  if(low.includes('workspace'))return 'Your active workspaces are Business OS, Employment OS, Media OS and Personal OS. Select one above to change focus.';
- if(/^(hi|hello|hey|good morning|good evening)\b/.test(low))return 'Hello. JARVIS core is connected. I can manage basic tasks and explicit workspace memories. Advanced AI reasoning comes later.';
- return await askJarvisAI(t);
+  return await askJarvisAI(t);
 }
 $('chatForm').addEventListener('submit',async e=>{
- e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message||!activeThreadId||!currentUser)return;
+ e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message)return;
+ if(!activeThreadId||!currentUser){$('chatStatus').textContent='JARVIS chat is still initializing. Wait until the conversation says Connected, then send again.';return;}
  input.value='';$('chatSend').disabled=true;$('chatStatus').textContent='JARVIS is processing…';
  try{
   await saveChatMessage('user',message);
