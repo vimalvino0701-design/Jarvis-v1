@@ -90,7 +90,7 @@ document.getElementById('diagnostics').onclick=()=>{document.getElementById('dia
 document.getElementById('close').onclick=document.getElementById('ack').onclick=()=>modal.classList.remove('open');modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open')};
 (async function loadOperatorHologram(){
   const portrait=document.getElementById('operatorHologram');
-  const files=['avatar-part-1.txt','avatar-part-2.txt','avatar-part-3.txt','avatar-part-4.txt','avatar-part-5.txt'];
+  const files=['avatar-compact-a.txt','avatar-compact-b.txt'];
   try{
     const parts=await Promise.all(files.map(async file=>{
       const response=await fetch('./assets/'+file,{cache:'force-cache'});
