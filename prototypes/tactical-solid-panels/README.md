@@ -1,11 +1,12 @@
 # Prototype 3B — Tactical Solid UI
 
-A cleaner, image-led variation based on the Earth-core J.A.R.V.I.S. reference image and its original color balance.
+A cleaner, image-led variation based on the Earth-centered Prototype 3 reference image.
 
 ## Visual direction
+- The central Earth is cropped from the original uploaded dashboard reference image.
 - Near-black / charcoal base.
 - Gold and amber for brand identity and section headers.
-- Cyan and electric blue for the central planetary core, diagnostics, and primary controls.
+- Cyan and electric blue for the central Earth, diagnostics, and primary controls.
 - Green reserved for online / healthy states.
 - Solid, opaque panels and popups; no glassmorphism or translucent cards.
 - Reduced orbital decoration and no floating holographic HUD clutter.
