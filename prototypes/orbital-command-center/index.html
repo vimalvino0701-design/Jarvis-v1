@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050a10">
+<title>J.A.R.V.I.S. — Orbital Command Prototype</title>
+<style>
+:root{color-scheme:dark;--bg:#050a10;--panel:rgba(8,18,27,.72);--line:rgba(99,190,220,.28);--cyan:#69d9f4;--blue:#258bb8;--amber:#f0ad5c;--muted:#78909d;--white:#e5f2f6}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,sans-serif;color:var(--white)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(20,66,87,.22),transparent 48%),linear-gradient(115deg,rgba(5,10,16,.18),transparent 45%,rgba(5,10,16,.4));z-index:1}
+#space{position:fixed;inset:0;z-index:0}#space canvas{display:block}
+.hud{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:58px 1fr 54px;padding:15px 19px;pointer-events:none}
+header,.rail,.bottom,.core-tools,.node-nav{pointer-events:auto}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:0 5px 12px;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;min-width:210px}.sigil{width:31px;height:31px;border:1px solid var(--cyan);border-radius:50%;display:grid;place-items:center;color:var(--cyan);font-size:13px;box-shadow:0 0 18px #2786a533,inset 0 0 12px #2786a522}
+.brand strong{font-size:12px;letter-spacing:.24em}.brand small{display:block;color:var(--muted);font-size:8px;letter-spacing:.2em;margin-top:3px}
+.header-center{display:flex;align-items:center;gap:24px;color:#9db2bd;font-size:9px;letter-spacing:.14em;text-transform:uppercase}.live-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#70e2b3;box-shadow:0 0 9px #70e2b3;margin-right:7px}
+.header-right{display:flex;align-items:center;gap:17px;font-size:9px;color:#a5bac4;letter-spacing:.12em}.demo-tag{border:1px solid #d59a4c77;color:#f1bd7c;padding:5px 8px;font-size:8px;letter-spacing:.16em}
+main{min-height:0;display:grid;grid-template-columns:minmax(210px,260px) 1fr minmax(210px,260px);gap:clamp(14px,2.1vw,34px);align-items:center;padding:10px 0}
+.rail{display:flex;flex-direction:column;gap:12px;max-height:100%;min-height:0}
+.panel{background:linear-gradient(135deg,rgba(11,24,34,.78),rgba(5,13,20,.52));border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));backdrop-filter:blur(10px);box-shadow:0 8px 30px #0004}
+.panel-head{display:flex;justify-content:space-between;align-items:center;padding:11px 12px 9px;border-bottom:1px solid rgba(99,190,220,.16);font-size:9px;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+.panel-head span:last-child{font-size:8px;color:#78909d;letter-spacing:.08em}
+.panel-body{padding:10px 12px 12px}.metric{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(99,190,220,.09);font-size:10px;color:#9db1bb}.metric:last-child{border:0}.metric b{font-weight:500;color:#e5f2f6;font-variant-numeric:tabular-nums}.metric em{font-style:normal;color:var(--amber);font-size:9px}
+.taskline{display:grid;grid-template-columns:7px 1fr auto;gap:8px;align-items:center;padding:7px 0;font-size:10px;color:#c1d0d7;border-bottom:1px solid rgba(99,190,220,.09)}.taskline:last-child{border:0}.taskline i{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px #69d9f4}.taskline small{font-size:8px;color:#78909d}
+.module-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.module{border:1px solid rgba(99,190,220,.18);background:rgba(8,22,32,.45);color:#b9cbd3;padding:9px 8px;text-align:left;font-size:9px;letter-spacing:.08em;cursor:pointer;transition:.2s}.module:hover,.module.active{border-color:var(--cyan);color:#e9fbff;background:rgba(26,91,115,.25);box-shadow:0 0 15px #35b9d522}.module small{display:block;color:#78909d;font-size:8px;margin-top:5px}
+.center{height:100%;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.core-label{position:absolute;top:5%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;text-shadow:0 0 15px #000}
+.core-label small{display:block;color:var(--cyan);font-size:8px;letter-spacing:.28em}.core-label strong{display:block;font-size:13px;letter-spacing:.22em;font-weight:500;margin-top:6px}
+.core-caption{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);text-align:center;color:#8aa5b1;font-size:8px;letter-spacing:.17em;white-space:nowrap}
+.core-caption b{color:var(--amber);font-weight:500}
+.core-tools{position:absolute;bottom:13%;display:flex;gap:8px;pointer-events:auto}
+.core-tools button,.node-nav button{border:1px solid rgba(99,190,220,.3);background:rgba(6,17,25,.72);color:#a9c0ca;padding:7px 10px;font-size:8px;letter-spacing:.12em;cursor:pointer}
+.core-tools button:hover,.node-nav button:hover{color:white;border-color:var(--cyan)}
+.node-nav{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(100%,620px);height:min(100%,460px);pointer-events:none}
+.node{position:absolute;pointer-events:auto;border:1px solid rgba(105,217,244,.42);background:rgba(5,15,22,.86);color:#d9edf3;padding:7px 9px;font-size:8px;letter-spacing:.12em;cursor:pointer;box-shadow:0 0 16px #2a9bb522;backdrop-filter:blur(8px)}
+.node:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--amber);margin-right:7px;box-shadow:0 0 7px var(--amber)}
+.node.n1{top:17%;left:2%}.node.n2{top:9%;right:3%}.node.n3{bottom:23%;left:0}.node.n4{bottom:17%;right:0}.node.n5{top:48%;right:-2%}
+.bottom{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 5px 0;color:#819aa6;font-size:8px;letter-spacing:.13em}
+.event-stream{display:flex;gap:19px;overflow:hidden;white-space:nowrap}.event-stream span:before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#62d8f2;margin-right:7px}
+.bottom-right{display:flex;gap:15px;white-space:nowrap}.bottom-right b{color:#c5d6dc;font-weight:500}
+.modal-backdrop{position:fixed;inset:0;background:#02070bc9;z-index:5;display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.open{display:flex}.modal{width:min(440px,100%);background:#0a1721;border:1px solid #4b9ab4;padding:0;box-shadow:0 20px 80px #000b}.modal .panel-head{padding:15px}.modal-content{padding:17px;color:#a9bdc6;font-size:12px;line-height:1.7}.modal-content h3{margin:0 0 8px;color:#e5f2f6;font-size:15px;font-weight:500}.close{background:none;border:0;color:var(--cyan);cursor:pointer;font-size:18px}
+@media(max-width:900px){.hud{padding:10px;grid-template-rows:54px 1fr 48px}main{grid-template-columns:190px 1fr 190px;gap:9px}.panel-body{padding:7px 9px}.panel-head{padding:8px}.header-center{display:none}.node-nav{transform:translate(-50%,-50%) scale(.82)}}
+@media(max-width:680px){html,body{overflow:auto}.hud{height:auto;min-height:100%;grid-template-rows:52px auto auto;padding:9px}header{position:sticky;top:0;background:#050a10dd;z-index:4}.brand{min-width:0}.brand strong{font-size:10px}.header-right{gap:7px;font-size:8px}.demo-tag{display:none}main{grid-template-columns:1fr;grid-template-rows:minmax(420px,62vh) auto auto;padding:0;gap:10px}.center{grid-row:1;min-height:420px}.rail{display:grid;grid-template-columns:1fr 1fr;max-height:none}.rail.left{grid-row:2}.rail.right{grid-row:3}.node-nav{width:100%;height:90%;transform:translate(-50%,-50%) scale(.72)}.core-label{top:3%}.core-caption{bottom:4%}.core-tools{bottom:10%}.bottom{min-height:52px;align-items:flex-start;flex-direction:column;gap:7px}.event-stream{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="space" aria-label="Interactive planetary visualization"></div>
+<div class="hud">
+<header>
+ <div class="brand"><div class="sigil">J</div><div><strong>J.A.R.V.I.S.</strong><small>ORBITAL COMMAND SYSTEM</small></div></div>
+ <div class="header-center"><span><i class="live-dot"></i>CORE ONLINE</span><span>WORKSPACE / PERSONAL OS</span><span>SECURE CHANNEL</span></div>
+ <div class="header-right"><span class="demo-tag">ISOLATED PROTOTYPE · DEMO DATA</span><span id="clock">--:--:--</span></div>
+</header>
+<main>
+ <aside class="rail left">
+  <section class="panel"><div class="panel-head"><span>Mission queue</span><span>03 ACTIVE</span></div><div class="panel-body">
+   <div class="taskline"><i></i><span>Review daily priorities</span><small>NOW</small></div>
+   <div class="taskline"><i></i><span>Prepare bodyshop report</span><small>14:30</small></div>
+   <div class="taskline"><i></i><span>Check pending follow-ups</span><small>17:00</small></div>
+  </div></section>
+  <section class="panel"><div class="panel-head"><span>Workspace telemetry</span><span>PERSONAL OS</span></div><div class="panel-body">
+   <div class="metric"><span>Open tasks</span><b>08</b></div><div class="metric"><span>Completed today</span><b>05</b></div><div class="metric"><span>Saved memories</span><b>12</b></div><div class="metric"><span>Activity stream</span><em>MONITORING</em></div>
+  </div></section>
+  <section class="panel"><div class="panel-head"><span>Quick access</span><span>MODULES</span></div><div class="panel-body module-list">
+   <button class="module" data-module="Tasks">TASKS<small>Mission queue</small></button><button class="module" data-module="Memory">MEMORY<small>Knowledge store</small></button><button class="module" data-module="Activity">ACTIVITY<small>Event ledger</small></button><button class="module" data-module="Workspaces">WORKSPACES<small>OS selector</small></button>
+  </div></section>
+ </aside>
+ <section class="center">
+  <div class="core-label"><small>PLANETARY INTELLIGENCE NETWORK</small><strong>JARVIS CORE / EARTH NODE</strong></div>
+  <div class="node-nav">
+   <button class="node n1" data-module="Tasks">MISSION QUEUE</button>
+   <button class="node n2" data-module="Calendar">CALENDAR</button>
+   <button class="node n3" data-module="Memory">MEMORY BANK</button>
+   <button class="node n4" data-module="Approvals">APPROVALS</button>
+   <button class="node n5" data-module="System">SYSTEM HEALTH</button>
+  </div>
+  <div class="core-tools"><button id="rotate">ROTATION: ON</button><button id="reset">RECENTER</button></div>
+  <div class="core-caption">ORBITAL NETWORK <b>●</b> ALL SYSTEMS NOMINAL · DEMO MODE</div>
+ </section>
+ <aside class="rail right">
+  <section class="panel"><div class="panel-head"><span>Schedule matrix</span><span>LOCAL TIME</span></div><div class="panel-body">
+   <div class="metric"><span>Next event</span><b>Team review</b></div><div class="metric"><span>Scheduled</span><b>15:30</b></div><div class="metric"><span>Upcoming</span><b>03 events</b></div>
+  </div></section>
+  <section class="panel"><div class="panel-head"><span>Authorization queue</span><span>02 PENDING</span></div><div class="panel-body">
+   <div class="metric"><span>Automation review</span><em>AWAITING</em></div><div class="metric"><span>Content approval</span><em>AWAITING</em></div>
+  </div></section>
+  <section class="panel"><div class="panel-head"><span>System diagnostics</span><span>SIMULATED</span></div><div class="panel-body">
+   <div class="metric"><span>AI interface</span><b>READY</b></div><div class="metric"><span>Database link</span><b>DEMO</b></div><div class="metric"><span>Realtime channel</span><b>SIMULATED</b></div><div class="metric"><span>Runtime state</span><em id="runtime">IDLE</em></div>
+  </div></section>
+  <section class="panel"><div class="panel-head"><span>Command modules</span><span>SELECT</span></div><div class="panel-body module-list">
+   <button class="module" data-module="Calendar">CALENDAR<small>Schedule</small></button><button class="module" data-module="Approvals">APPROVALS<small>Review queue</small></button><button class="module" data-module="Automations">AUTOMATIONS<small>Execution</small></button><button class="module" data-module="System">DIAGNOSTICS<small>Health monitor</small></button>
+  </div></section>
+ </aside>
+</main>
+<footer class="bottom"><div class="event-stream"><span>ORBITAL LINK ESTABLISHED</span><span>DEMO TELEMETRY STREAM ACTIVE</span><span>NO PRODUCTION DATA CONNECTED</span></div><div class="bottom-right"><span>LATENCY <b>-- ms</b></span><span>UPTIME <b>DEMO</b></span><span>BUILD <b>ORB-001</b></span></div></footer>
+</div>
+<div class="modal-backdrop" id="modal"><section class="modal"><div class="panel-head"><span id="modal-title">MODULE</span><button class="close" id="close" aria-label="Close">×</button></div><div class="modal-content"><h3 id="modal-heading">Module preview</h3><p id="modal-copy">This panel demonstrates the intended navigation behaviour. Live data integration is deliberately disabled in this isolated visual prototype.</p></div></section></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+ const clock=document.getElementById('clock');
+ function tick(){clock.textContent=new Date().toLocaleTimeString([], {hour12:false});}
+ tick();setInterval(tick,1000);
+ const descriptions={
+  Tasks:'Mission queue preview: task priorities, due dates and completion status will be connected after the visual prototype is approved.',
+  Calendar:'Calendar preview: upcoming events and availability will be connected through the existing JARVIS calendar integration after approval.',
+  Memory:'Memory bank preview: selected workspace memories and knowledge references will be shown here. No memory data is loaded in this demo.',
+  Approvals:'Authorization queue preview: pending approvals, decision history and approval actions will be connected after review.',
+  Activity:'Activity ledger preview: recent JARVIS events and system activity will appear here.',
+  Workspaces:'Workspace selector preview: Business OS, Employment OS, Media OS and Personal OS.',
+  Automations:'Automation preview: configured workflows, run history and execution status.',
+  System:'System diagnostics preview: runtime state, service health and integration connectivity.'
+ };
+ function openModule(name){
+  document.getElementById('modal-title').textContent='ORBITAL MODULE / '+name.toUpperCase();
+  document.getElementById('modal-heading').textContent=name+' interface';
+  document.getElementById('modal-copy').textContent=descriptions[name]||'Module preview. Live connection is disabled in this prototype.';
+  document.getElementById('modal').classList.add('open');
+  document.querySelectorAll('[data-module]').forEach(el=>el.classList.toggle('active',el.dataset.module===name));
+ }
+ document.querySelectorAll('[data-module]').forEach(el=>el.addEventListener('click',()=>openModule(el.dataset.module)));
+ document.getElementById('close').addEventListener('click',()=>document.getElementById('modal').classList.remove('open'));
+ document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('open')});
+ if(!window.THREE){document.getElementById('space').innerHTML='<div style="color:#9db1bb;padding:30px">3D library unavailable. Check your internet connection and reload.</div>';return;}
+ const THREE=window.THREE, host=document.getElementById('space');
+ const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x050a10,.0016);
+ const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,1600);camera.position.set(0,0,390);
+ const renderer=new THREE.WebGLRenderer({antialias:false,alpha:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer.domElement);
+ scene.add(new THREE.AmbientLight(0x6c9bb8,1.15));
+ const key=new THREE.DirectionalLight(0x9bdfff,2.15);key.position.set(-140,80,180);scene.add(key);
+ const warm=new THREE.PointLight(0xe89b50,2.0,500);warm.position.set(150,-65,90);scene.add(warm);
+ const planetGroup=new THREE.Group();scene.add(planetGroup);
+ // Procedural blue planetary surface texture; deliberately lightweight and self-contained.
+ const texCanvas=document.createElement('canvas');texCanvas.width=1024;texCanvas.height=512;
+ const ctx=texCanvas.getContext('2d');const grad=ctx.createLinearGradient(0,0,0,512);grad.addColorStop(0,'#173d56');grad.addColorStop(.5,'#0b263b');grad.addColorStop(1,'#071725');ctx.fillStyle=grad;ctx.fillRect(0,0,1024,512);
+ let seed=82731;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+ for(let i=0;i<210;i++){const x=rnd()*1024,y=rnd()*512,rx=10+rnd()*65,ry=5+rnd()*28;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rnd()*3,0,Math.PI*2);ctx.fillStyle=i%4===0?'rgba(95,150,139,.48)':'rgba(34,104,118,.45)';ctx.fill();ctx.strokeStyle='rgba(110,190,194,.22)';ctx.lineWidth=1;ctx.stroke();}
+ for(let i=0;i<900;i++){ctx.fillStyle='rgba(139,198,207,'+(rnd()*.15)+')';ctx.fillRect(rnd()*1024,rnd()*512,1+rnd()*2,1+rnd()*2);}
+ const texture=new THREE.CanvasTexture(texCanvas);texture.colorSpace=THREE.SRGBColorSpace;
+ const planet=new THREE.Mesh(new THREE.SphereGeometry(78,48,32),new THREE.MeshPhongMaterial({map:texture,shininess:18,specular:0x4e9bb5}));planetGroup.add(planet);
+ const cloud=new THREE.Mesh(new THREE.SphereGeometry(79.5,40,28),new THREE.MeshPhongMaterial({color:0x78cce4,transparent:true,opacity:.075,wireframe:true}));planetGroup.add(cloud);
+ const atmosphere=new THREE.Mesh(new THREE.SphereGeometry(84,40,28),new THREE.MeshBasicMaterial({color:0x3ca9dc,transparent:true,opacity:.12,side:THREE.BackSide}));planetGroup.add(atmosphere);
+ function orbit(radius,tilt,color,opacity){
+  const curve=new THREE.EllipseCurve(0,0,radius,radius*.34,0,Math.PI*2,false,0);
+  const pts=curve.getPoints(180).map(p=>new THREE.Vector3(p.x,p.y,0));
+  const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,transparent:true,opacity}));
+  line.rotation.set(tilt*.6,tilt,tilt*.25);planetGroup.add(line);return line;
+ }
+ const orbit1=orbit(116,.55,0x4fc6e8,.48),orbit2=orbit(143,-.7,0xd99b55,.38),orbit3=orbit(171,.95,0x3985b3,.24);
+ const markerGroup=new THREE.Group();planetGroup.add(markerGroup);
+ const markers=[];
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const r=118+(i%3)*18;const m=new THREE.Mesh(new THREE.SphereGeometry(2.1,10,8),new THREE.MeshBasicMaterial({color:i%3===0?0xf0ad5c:0x70def5}));m.position.set(Math.cos(a)*r,Math.sin(a)*r*.36,Math.sin(a*2)*15);markerGroup.add(m);markers.push(m);}
+ const starGeo=new THREE.BufferGeometry(),starPos=[];
+ for(let i=0;i<650;i++){const r=260+rnd()*520,a=rnd()*Math.PI*2,z=(rnd()-.5)*700;starPos.push(Math.cos(a)*r,Math.sin(a)*r,z);}
+ starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));
+ const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x9bbdca,size:1.05,transparent:true,opacity:.65,sizeAttenuation:true}));scene.add(stars);
+ let dragging=false,lastX=0,lastY=0,rotating=true,dragMoved=false;
+ renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;dragMoved=false;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+ renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>2)dragMoved=true;planetGroup.rotation.y+=dx*.005;planetGroup.rotation.x+=dy*.004;lastX=e.clientX;lastY=e.clientY});
+ renderer.domElement.addEventListener('pointerup',()=>{dragging=false});
+ renderer.domElement.addEventListener('wheel',e=>{camera.position.z=THREE.MathUtils.clamp(camera.position.z+e.deltaY*.12,260,540)},{passive:true});
+ document.getElementById('rotate').addEventListener('click',e=>{rotating=!rotating;e.currentTarget.textContent='ROTATION: '+(rotating?'ON':'OFF')});
+ document.getElementById('reset').addEventListener('click',()=>{planetGroup.rotation.set(.08,-.25,0);camera.position.set(0,0,390)});
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));}
+ addEventListener('resize',resize);
+ let frame=0;function animate(){requestAnimationFrame(animate);frame++;if(rotating&&!dragging&&!reduced)planetGroup.rotation.y+=.00085;cloud.rotation.y+=.00022;orbit1.rotation.z+=.00012;orbit2.rotation.z-=.00009;markerGroup.rotation.y-=.00035;stars.rotation.z+=.000012;warm.intensity=1.8+Math.sin(frame*.012)*.18;renderer.render(scene,camera);}
+ animate();
+})();
+</script>
+</body></html>
