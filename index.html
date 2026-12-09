@@ -388,6 +388,20 @@ body{
 .hud-workspace-panel .workspaces{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:760px){.hud-layout{grid-template-columns:minmax(0,1fr)}.hud-left,.hud-center,.hud-right{grid-column:1;grid-row:auto}.hud-stage-visual{height:390px}.reactor-3d-wrap{height:370px}}
 
+
+/* Orbital telemetry: one horizontal signal orbit, with frameless data nodes */
+.hud-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:1100px;margin:12px auto 22px;padding:14px 8px 0;border-left:0;border-top:1px solid rgba(111,197,255,.36)}
+.hud-metric{position:relative;min-height:48px;padding:8px 12px 8px 18px}
+.hud-metric:before{left:8px;top:-19px;width:6px;height:6px}
+.hud-metric-icon{display:none}
+.hud-metric strong{font-size:18px}
+.hud-layout{background:radial-gradient(ellipse at 50% 32%,rgba(42,84,130,.08),transparent 55%)}
+.hud-left .hud-panel:after,.hud-right .hud-panel:after{background:linear-gradient(transparent,rgba(100,204,255,.48),transparent)}
+.hud-center-stage:after{inset:5% -2%;border:1px solid rgba(110,177,255,.12);border-radius:48%;transform:rotate(-18deg);box-shadow:0 0 40px rgba(80,139,230,.04)}
+.hud-center-stage:before{display:none}
+.reactor-3d-wrap{filter:drop-shadow(0 0 48px rgba(255,127,68,.2)) drop-shadow(0 0 24px rgba(90,147,255,.14))}
+@media(max-width:760px){.hud-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hud-metric:before{top:-17px}}
+
 </style>
 </head>
 <body>
