@@ -74,6 +74,59 @@ main.tactical-main{max-width:1680px;margin:auto;padding:18px 24px 24px;display:g
 .stage-core i{font:8px var(--mono);font-style:normal;color:var(--acid);margin-top:5px;letter-spacing:.1em}
 .reactor-fallback{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font:8px var(--mono);color:var(--muted)}
 
+
+/* ONE-SCREEN DESKTOP COMMAND DECK */
+@media (min-width:761px) {
+ html,body{width:100%;height:100%;min-height:0;overflow:hidden}
+ .app-root,#deck,.tactical-shell{height:100dvh;min-height:0;max-height:100dvh}
+ .tactical-shell{display:flex;flex-direction:column;overflow:hidden}
+ .tactical-header{height:58px;min-height:58px;flex:0 0 58px;padding:0 18px}
+ main.tactical-main{width:100%;height:calc(100dvh - 58px);min-height:0;max-height:calc(100dvh - 58px);flex:1 1 auto;margin:0 auto;padding:10px 14px 12px;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);align-items:stretch;overflow:hidden}
+ .rail{height:100%;min-height:0;overflow:hidden;gap:7px;justify-content:space-between}
+ .rail.right{grid-column:auto;display:flex;grid-template-columns:none}
+ .rail.left,.rail.right,.center{grid-row:auto;grid-column:auto}
+ .hud-panel{padding:8px 10px;flex:0 0 auto}
+ .hud-panel-heading{min-height:19px;padding:0 0 5px;margin:0 0 5px;font-size:9px;letter-spacing:.11em}
+ .section h3,.hud-panel h3{font-size:11px;margin:5px 0 7px}
+ .counter-grid{gap:5px}.counter{padding:6px 4px}.counter strong{font-size:17px}.counter span{font-size:7px;margin-top:2px}
+ .lineitem{padding:4px 0;font-size:9px}
+ .workspaces{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .workspace,.panel.workspace{padding:7px 8px}.workspace strong{font-size:9px;margin-bottom:2px}.workspace span{font-size:8px}
+ .hud-focus{font-size:8px;margin:6px 0 0}.activity{padding:5px 0;font-size:9px;line-height:1.35}.local-note{font-size:8px;line-height:1.4;margin:5px 0 0}
+ #dailyTasks{max-height:112px;overflow:auto;overscroll-behavior:contain}
+ #runtimeEvents{max-height:92px;overflow:auto;overscroll-behavior:contain}
+ #calendarEvents{max-height:76px;overflow:auto;overscroll-behavior:contain}
+ .runtime-state-line{padding:3px 0 6px}.runtime-bus-meta{padding:5px 0;font-size:7px}.runtime-event{padding:5px 0}
+ .calendar-identity{margin:0 0 5px;gap:7px}.calendar-glyph{width:27px;height:27px;font-size:15px}
+ #calendarPanel>.muted{font-size:8px;line-height:1.35;margin:4px 0}.calendar-status{padding:6px;font-size:8px;line-height:1.35}
+ .calendar-link{font-size:8px;margin:3px 0 5px}.calendar-actions{gap:4px}.calendar-actions .action{padding:6px 7px;font-size:7px}
+ #calendarInfo{font-size:8px;line-height:1.3;margin:5px 0;max-height:24px;overflow:hidden}
+ .center{height:100%;min-height:0;padding:0;overflow:hidden;justify-content:space-between}
+ .centerhead h1{font-size:clamp(19px,2vw,27px);margin:4px 0 2px}.centerhead p{font-size:8px}.eyebrow{font-size:8px;letter-spacing:.2em}
+ .stage{width:min(100%,510px);height:auto;min-height:200px;max-height:min(46vh,390px);aspect-ratio:1;flex:1 1 0;margin:0}
+ .bot{width:47%;height:61%}.reactor-readout{font-size:8px}.reactor-readout strong{font-size:10px}
+ .reactor-status-line{padding:6px 3px;margin:0;font-size:8px}.plasma-brain-status{margin:0;font-size:8px}
+ .coreactions{margin:0;flex:0 0 auto}.coreactions .btn{padding:8px 12px;font-size:9px}
+ .hud-footer{display:none}
+ #aiConsole{display:none;position:fixed;top:70px;left:50%;transform:translateX(-50%);width:min(920px,calc(100vw - 36px));max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain;z-index:55;margin:0;box-shadow:0 22px 90px #000e}
+ body.ai-console-open:after{content:"";position:fixed;inset:0;background:#020403d9;backdrop-filter:blur(3px);z-index:50}
+ body.ai-console-open #aiConsole{display:block}
+ .ai-console-close{display:inline-grid;place-items:center;width:25px;height:22px;margin-left:auto;border:1px solid #596c31;background:#151b11;color:var(--acid);font:16px var(--mono);line-height:1;cursor:pointer}
+ .ai-console-close:hover{background:var(--acid);color:#10140a}
+ #aiConsole .hud-chat-heading{margin:4px 0 7px}#aiConsole .directive-mode-row{margin:6px 0;gap:5px}
+ #aiConsole .directive-mode{padding:6px 8px;font-size:8px}#aiConsole .ai-output-stage{min-height:100px;max-height:185px}
+ #aiConsole .hud-privacy{padding:8px;margin-top:6px}#aiConsole .hud-privacy span{font-size:8px;line-height:1.4}
+ #aiConsole .voice-directive-row{margin:7px 0;gap:6px}#aiConsole .voice-button{padding:7px 8px;font-size:8px}
+ #aiConsole .chat-compose{margin-top:6px}#aiConsole .hud-chat-status{margin:5px 0 0}
+}
+@media (min-width:761px) and (max-height:690px){
+ .tactical-header{height:52px;min-height:52px;flex-basis:52px}
+ main.tactical-main{height:calc(100dvh - 52px);max-height:calc(100dvh - 52px)}
+ .hud-panel{padding:6px 8px}.hud-panel-heading{padding-bottom:4px;margin-bottom:4px}
+ .stage{min-height:160px;max-height:34vh}.centerhead h1{font-size:19px}
+ #dailyTasks{max-height:82px}#runtimeEvents{max-height:68px}#calendarEvents{max-height:54px}
+}
+
 </style>
 </head>
 <body>
@@ -118,7 +171,7 @@ main.tactical-main{max-width:1680px;margin:auto;padding:18px 24px 24px;display:g
     <div id="aiBrainStatus" class="plasma-brain-status">AI BRAIN: CHECKING SETUP…</div>
     <button class="hidden" id="aiCoreButtonLegacy" type="button" aria-hidden="true" tabindex="-1">LEGACY CORE CONTROL</button><span class="hidden" id="aiBrainStatusLegacy">AI BRAIN STATUS</span>
     <section class="section hud-panel hud-chat-panel hud-directive-console" id="aiConsole">
-     <div class="hud-panel-heading"><span>06 / DIRECTIVE CONTROL SURFACE</span><span class="hud-live">● SECURE COMMAND CHANNEL</span></div>
+     <div class="hud-panel-heading"><span>06 / DIRECTIVE CONTROL SURFACE</span><span class="hud-live">● SECURE COMMAND CHANNEL</span><button class="ai-console-close" id="aiConsoleClose" type="button" aria-label="Close AI console">×</button></div>
      <div class="hud-chat-heading"><div><strong>ISSUE A DIRECTIVE</strong><p class="muted">Command · Analyze · Plan · Create · Recall</p></div><span class="console-chip">GEMINI 3.8 FLASH · LIVE STREAM</span></div>
      <div class="directive-mode-row" id="directiveModes"><button type="button" class="directive-mode" data-draft="status">SYSTEM STATUS</button><button type="button" class="directive-mode" data-draft="Plan the next development stage for JARVIS.">PLAN</button><button type="button" class="directive-mode" data-draft="Analyze the current JARVIS system and identify the highest-impact improvement.">ANALYZE</button><button type="button" class="directive-mode" data-draft="Give me a concise operational briefing.">BRIEFING</button></div>
      <div id="chatLog" class="ai-output-stage" aria-live="polite" aria-atomic="false"><div class="ai-output-head"><span>JARVIS OUTPUT</span><span id="aiOutputState">SYSTEM READY</span></div><div class="ai-output-directive" id="aiOutputDirective">NO DIRECTIVE ISSUED</div><div class="ai-output-text" id="aiOutputText">Command channel established. Select a quick directive or enter your own instruction.</div></div>
@@ -922,7 +975,7 @@ document.querySelectorAll('[data-draft]').forEach(button=>{
  button.addEventListener('click',()=>{
   const input=$('chatInput');
   input.value=button.dataset.draft||'';
-  $('aiConsole')?.scrollIntoView({behavior:'smooth',block:'center'});
+  document.body.classList.add('ai-console-open');
   input.focus();
   $('chatStatus').textContent='Directive template loaded · edit it, then press EXECUTE.';
  });
@@ -1106,10 +1159,21 @@ function updateHudClock(){
 updateHudClock();
 setInterval(updateHudClock,1000);
 $('aiCoreButton')?.addEventListener('click',()=>{
- $('aiConsole')?.scrollIntoView({behavior:'smooth',block:'center'});
- $('chatInput')?.focus({preventScroll:true});
- $('chatStatus').textContent='AI console focused. Enter a directive for JARVIS.';
-});
+  document.body.classList.add('ai-console-open');
+  $('chatInput')?.focus({preventScroll:true});
+  $('chatStatus').textContent='AI console focused. Enter a directive for JARVIS.';
+ });
+ $('aiConsoleClose')?.addEventListener('click',(event)=>{
+  event.stopPropagation();
+  document.body.classList.remove('ai-console-open');
+  $('aiCoreButton')?.focus({preventScroll:true});
+ });
+ document.addEventListener('keydown',(event)=>{
+  if(event.key==='Escape'&&document.body.classList.contains('ai-console-open')){
+   document.body.classList.remove('ai-console-open');
+   $('aiCoreButton')?.focus({preventScroll:true});
+  }
+ });
 async function initJarvisReactor3D(){
  const wrap=$('reactor3dWrap');
  const canvas=$('reactor3dCanvas');
@@ -1210,9 +1274,13 @@ async function initJarvisReactor3D(){
 }
 $('reactorStatus').textContent='TACTICAL CORE READY';
 
-/* Line-fed section controls: each live section expands in place. */
+/* Keep secondary telemetry panels folded in the one-screen desktop view. */
+ if(window.matchMedia('(min-width: 761px)').matches){
+  document.querySelectorAll('.rail.left .hud-panel:nth-child(n+4), .rail.right .hud-panel:nth-child(n+3)').forEach(panel=>panel.classList.add('is-collapsed'));
+ }
+ /* Line-fed section controls: each live section expands in place. */
 document.querySelectorAll('.hud-panel:not(.hud-center-stage)>.hud-panel-heading').forEach(heading=>{
- heading.setAttribute('role','button');heading.setAttribute('tabindex','0');heading.setAttribute('aria-expanded','true');
+ heading.setAttribute('role','button');heading.setAttribute('tabindex','0');heading.setAttribute('aria-expanded',String(!heading.parentElement.classList.contains('is-collapsed')));
  const toggle=()=>{const panel=heading.parentElement;const collapsed=panel.classList.toggle('is-collapsed');heading.setAttribute('aria-expanded',String(!collapsed));};
  heading.addEventListener('click',toggle);
  heading.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle();}});
