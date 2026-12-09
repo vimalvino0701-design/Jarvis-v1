@@ -287,7 +287,7 @@ async function askJarvisAI(message){
  const startedAt=Date.now();
  try{
   const {data,error}=await supabase.functions.invoke('jarvis-ai',{
-   body:{action:'chat',message,workspace_id:currentWorkspace},
+   body:{action:'chat',message,thread_id:activeThreadId},
    timeout:90000
   });
   if(error){
