@@ -213,3 +213,51 @@ drop trigger if exists jarvis_runtime_state_guard on public.jarvis_runtime_state
 create trigger jarvis_runtime_state_guard before insert or update of state,user_id,workspace_id
 on public.jarvis_runtime_state for each row execute function private.guard_jarvis_runtime_state();
 revoke all on function private.guard_jarvis_runtime_state() from public,anon,authenticated;
+
+
+-- First invocation creates an idle session before applying a legal transition.
+create or replace function public.transition_jarvis_state(p_workspace_id uuid,p_to_state text,p_detail text default null)
+returns public.jarvis_runtime_state
+language plpgsql security invoker set search_path=''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_current_state text := 'idle';
+  v_found boolean := false;
+  v_allowed boolean := false;
+  v_row public.jarvis_runtime_state;
+begin
+  if v_user_id is null then raise exception 'Authentication required' using errcode='42501'; end if;
+  if p_to_state not in ('offline','idle','listening','thinking','awaiting_approval','executing','monitoring','responding','error') then
+    raise exception 'Unknown JARVIS runtime state' using errcode='22023';
+  end if;
+  if p_detail is not null and char_length(p_detail)>200 then raise exception 'Runtime detail must be 200 characters or fewer' using errcode='22023'; end if;
+  if not exists(select 1 from public.workspaces w where w.id=p_workspace_id and w.owner_id=v_user_id and w.is_active=true) then
+    raise exception 'Workspace is not available to this user' using errcode='42501';
+  end if;
+  select s.state into v_current_state from public.jarvis_runtime_state s
+   where s.user_id=v_user_id and s.workspace_id=p_workspace_id for update;
+  v_found:=found;
+  if not v_found then
+    insert into public.jarvis_runtime_state(user_id,workspace_id,state,detail,updated_at)
+    values(v_user_id,p_workspace_id,'idle','Runtime session initialized',now()) returning * into v_row;
+    v_current_state:='idle';
+  end if;
+  if p_to_state=v_current_state then v_allowed:=true;
+  else v_allowed:=case v_current_state
+    when 'idle' then p_to_state in ('listening','thinking','monitoring','offline','error')
+    when 'listening' then p_to_state in ('thinking','idle','offline','error')
+    when 'thinking' then p_to_state in ('awaiting_approval','executing','responding','idle','offline','error')
+    when 'awaiting_approval' then p_to_state in ('executing','responding','idle','error','offline')
+    when 'executing' then p_to_state in ('thinking','monitoring','responding','idle','offline','error')
+    when 'monitoring' then p_to_state in ('thinking','executing','responding','idle','offline','error')
+    when 'responding' then p_to_state in ('idle','listening','thinking','offline','error')
+    when 'offline' then p_to_state in ('idle','error')
+    when 'error' then p_to_state in ('idle','thinking','offline')
+    else false end;
+  end if;
+  if not v_allowed then raise exception 'Invalid JARVIS state transition: % -> %',v_current_state,p_to_state using errcode='22023'; end if;
+  update public.jarvis_runtime_state set state=p_to_state,detail=nullif(trim(p_detail),''),updated_at=now()
+   where user_id=v_user_id and workspace_id=p_workspace_id returning * into v_row;
+  return v_row;
+end; $$;
