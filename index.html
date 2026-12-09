@@ -47,7 +47,7 @@ main{max-width:1200px;margin:34px auto;padding:0 22px}.eyebrow{color:var(--cyan)
 <div class="panel"><h2 class="section-title">RECENT ACTIVITY</h2><div id="activity"><span class="muted">Awaiting system data…</span></div></div>
 <div class="panel"><h2 class="section-title">JARVIS CORE</h2><p>Command Deck connection established. Workspace navigation and live operational summaries are active.</p><p class="muted" id="selectedWorkspace">FOCUS: PERSONAL OS</p><button class="action" id="refresh">REFRESH SYSTEM</button> <button class="action" id="signOut">SIGN OUT</button><p class="muted" style="margin-top:18px">Voice control, assistant conversation and approval actions are scheduled for subsequent development stages.</p></div>
 </div>
-<div class="panel chat-panel"><h2 class="section-title">JARVIS CONVERSATION LINK</h2><p class="muted">Persistent workspace chat · Basic command engine · AI provider not connected</p><div id="chatLog" class="chat-log"><span class="muted">Initializing secure conversation…</span></div><form id="chatForm" class="chat-compose"><input id="chatInput" autocomplete="off" placeholder="Talk to JARVIS… (try: help)" aria-label="Message JARVIS"><button class="action" id="chatSend" type="submit">SEND</button></form><p class="muted" id="chatStatus">Conversation is private to your account.</p></div>
+<div class="panel chat-panel"><h2 class="section-title">JARVIS AI BRAIN</h2><p class="muted">Gemini 3.8 Flash · Reasoning chat · Existing JARVIS commands remain active</p><p class="muted" id="aiBrainStatus">AI BRAIN: CHECKING SETUP…</p><div class="intel-item"><strong>SAFE MODE — READ BEFORE CHATTING</strong><span>Only the single message you type now is sent to Gemini. Previous chat messages, saved memories, tasks, Calendar events and workspace records are not sent. Do not type personal, financial, medical, confidential, customer, vehicle or credential details. Google may use unpaid-tier prompts and replies to improve products, and human reviewers may process them. <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer" style="color:var(--cyan)">Google AI data terms ↗</a></span></div><div id="chatLog" class="chat-log"><span class="muted">Initializing secure conversation…</span></div><form id="chatForm" class="chat-compose"><input id="chatInput" autocomplete="off" placeholder="Talk to JARVIS… (try: explain, plan, brainstorm)" aria-label="Message JARVIS"><button class="action" id="chatSend" type="submit">SEND</button></form><p class="muted" id="chatStatus">Conversation is private to your JARVIS account.</p></div>
 </section>
 </main>
 <footer>J.A.R.V.I.S. CORE · PRIVATE COMMAND SYSTEM · BUILD 0.1</footer>
@@ -66,6 +66,7 @@ let calendarEventItems=[];
 let calendarDataLoaded=false;
 let calendarWriteEnabled=false;
 const CALENDAR_WRITE_SCOPE='https://www.googleapis.com/auth/calendar.events.owned';
+let lastReplyEngine='LOCAL COMMAND ENGINE';
 function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -253,6 +254,42 @@ async function loadChatThread(){
  const {data:messages,error:messagesError}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
  if(messagesError){$('chatStatus').textContent='Unable to load conversation: '+messagesError.message;return}
  renderChat(messages||[]);$('chatStatus').textContent='Connected · '+(messages||[]).length+' saved messages';
+ await checkJarvisAIStatus();
+}
+async function checkJarvisAIStatus(){
+ const badge=$('aiBrainStatus');
+ if(!badge)return;
+ badge.textContent='AI BRAIN: CHECKING SETUP…';
+ try{
+  const {data,error}=await supabase.functions.invoke('jarvis-ai',{body:{action:'status'}});
+  if(error)throw error;
+  if(data?.configured){
+   badge.textContent='AI BRAIN: READY · GEMINI 3.8 FLASH · SAFE MODE';
+   $('chatStatus').textContent='Gemini ready · current message only · no private JARVIS context is sent.';
+  }else{
+   badge.textContent='AI BRAIN: API KEY REQUIRED';
+   $('chatStatus').textContent='Add GEMINI_API_KEY in Supabase Edge Function Secrets to activate Gemini. The AI key stays server-side.';
+  }
+ }catch(err){
+  badge.textContent='AI BRAIN: CONNECTION CHECK FAILED';
+  $('chatStatus').textContent='AI setup check failed: '+(err?.message||'Unknown error');
+ }
+}
+async function askJarvisAI(message){
+ lastReplyEngine='GEMINI 3.8 FLASH · SAFE MODE';
+ $('chatStatus').textContent='JARVIS is reasoning with Gemini 3.8 Flash…';
+ const {data,error}=await supabase.functions.invoke('jarvis-ai',{body:{action:'chat',message}});
+ if(error){
+  let detail=error.message||'Gemini request failed.';
+  const response=error.context;
+  if(response&&typeof response.clone==='function'){
+   try{const payload=await response.clone().json();if(payload?.error)detail=payload.error;}catch(_parseError){}
+  }
+  throw new Error(detail);
+ }
+ if(data?.error)throw new Error(data.error);
+ if(!data?.answer)throw new Error('Gemini returned no answer. Try again.');
+ return data.answer;
 }
 function renderChat(messages){
  const log=$('chatLog');log.innerHTML='';
@@ -531,22 +568,23 @@ async function runStarterCommand(input){
   '• “tomorrow [event title] at 9am mark this in events” — create a one-hour event',
   '• “remember that [fact]” — save an explicit workspace memory',
   '',
-  'This is the basic command engine, not full AI reasoning yet.'
+  'JARVIS uses local command handlers for actions. General questions and reasoning are handled by Gemini 3.8 Flash when the API key is configured. Safe Mode sends only your current message, not private workspace data.'
  ].join('\\n');
  if(low.includes('status'))return 'System online. Active workspaces: '+$('workspaceCount').textContent+'. Open tasks: '+$('taskCount').textContent+'. Pending approvals: '+$('approvalCount').textContent+'. Current focus: '+$('selectedWorkspace').textContent.replace('FOCUS: ','')+'.';
  if(low.includes('workspace'))return 'Your active workspaces are Business OS, Employment OS, Media OS and Personal OS. Select one above to change focus.';
  if(/^(hi|hello|hey|good morning|good evening)\b/.test(low))return 'Hello. JARVIS core is connected. I can manage basic tasks and explicit workspace memories. Advanced AI reasoning comes later.';
- return 'I saved your message in this workspace conversation. My basic command engine does not yet understand that request. Try “help”, “status”, “add task …”, or “remember that …”.';
+ return await askJarvisAI(t);
 }
 $('chatForm').addEventListener('submit',async e=>{
  e.preventDefault();const input=$('chatInput'),message=input.value.trim();if(!message||!activeThreadId||!currentUser)return;
  input.value='';$('chatSend').disabled=true;$('chatStatus').textContent='JARVIS is processing…';
  try{
   await saveChatMessage('user',message);
+  lastReplyEngine='LOCAL COMMAND ENGINE';
   const reply=await runStarterCommand(message);
   await saveChatMessage('assistant',reply);
   const {data:messages}=await supabase.from('assistant_messages').select('role,content,created_at').eq('thread_id',activeThreadId).order('created_at',{ascending:true}).limit(60);
-  renderChat(messages||[]);$('chatStatus').textContent='Saved · Basic command engine';
+  renderChat(messages||[]);$('chatStatus').textContent='Saved · '+lastReplyEngine;
  }catch(err){$('chatStatus').textContent='Chat error: '+err.message}
  finally{$('chatSend').disabled=false;input.focus()}
 });
