@@ -129,6 +129,35 @@ main.tactical-main{max-width:1680px;margin:auto;padding:18px 24px 24px;display:g
  #dailyTasks{max-height:82px}#runtimeEvents{max-height:68px}#calendarEvents{max-height:54px}
 }
 
+
+.report-vault-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:#000d;backdrop-filter:blur(8px)}
+.report-vault-overlay[hidden]{display:none!important}
+.report-vault-dialog{width:min(700px,100%);max-height:88vh;overflow:auto;border:1px solid var(--acid);background:linear-gradient(145deg,#131912,#080c09 68%);padding:20px;box-shadow:0 20px 70px #000c}
+.report-vault-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #35402d;padding-bottom:14px}
+.report-vault-top h2{font:500 18px var(--mono);letter-spacing:.13em;color:var(--acid);margin:8px 0 5px}
+.report-vault-top p{margin:0;max-width:520px;font-size:10px;line-height:1.6}
+.report-vault-form{display:grid;grid-template-columns:1fr;gap:8px;padding:16px 0}
+.report-vault-form label{font:9px var(--mono);letter-spacing:.12em;color:var(--muted);margin-top:4px}
+.report-vault-form input,.report-vault-form select{width:100%;min-height:39px;border:1px solid #46513d;background:#0b100b;color:var(--ink);padding:9px 10px;font:11px var(--mono);border-radius:0}
+.report-vault-form input[type=file]{padding:7px;font-size:10px}
+.report-vault-form input:focus,.report-vault-form select:focus{outline:1px solid var(--acid);border-color:var(--acid)}
+.report-vault-hint,.report-vault-message{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.report-vault-message{min-height:16px;color:var(--acid)}
+.report-vault-form .action{justify-self:start;margin-top:4px}
+.report-vault-history{border-top:1px solid #35402d;padding-top:12px}
+.report-vault-summary{display:flex;flex-direction:column;gap:4px;margin:10px 0 12px}
+.report-vault-summary strong{font:12px var(--mono);color:var(--acid);letter-spacing:.08em}
+.report-vault-summary span{font-size:9px;color:var(--muted);line-height:1.4}
+.report-vault-report{border:1px solid #303b2d;background:#111711;padding:10px;margin:9px 0}
+.report-vault-report-title{font:11px var(--mono);color:var(--ink);letter-spacing:.05em;margin-bottom:7px;overflow-wrap:anywhere}
+.report-vault-version{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #29302a}
+.report-vault-version-copy{min-width:0;color:var(--muted);font:9px var(--mono);line-height:1.5;overflow-wrap:anywhere}
+.report-vault-version-copy strong{color:#e2eadc;font-weight:500}
+.report-vault-version .action,.report-vault-version a{flex:none;padding:7px 9px;font:8px var(--mono);letter-spacing:.08em;text-decoration:none}
+.report-vault-version a{color:var(--acid);border:1px solid #586b2b}
+.report-vault-footer{border-top:1px solid #29302a;padding-top:10px;margin:13px 0 0;color:#899484;font:8px var(--mono);letter-spacing:.08em;line-height:1.6}
+@media(max-width:600px){.report-vault-overlay{padding:8px}.report-vault-dialog{padding:14px;max-height:92vh}.report-vault-version{align-items:flex-start;flex-direction:column}.report-vault-version .action,.report-vault-version a{align-self:flex-start}}
+
 </style>
 </head>
 <body>
@@ -198,10 +227,15 @@ main.tactical-main{max-width:1680px;margin:auto;padding:18px 24px 24px;display:g
      <div class="calendar-actions"><button class="action" id="calendarConnect">CONNECT JARVIS</button><button class="action secondary" id="calendarRefresh" type="button">REFRESH EVENTS</button><button class="action hidden" id="calendarDisconnect" type="button">DISCONNECT</button></div>
      <p class="muted" id="calendarInfo">Google access is requested only when you choose Connect JARVIS.</p><div id="calendarEvents" class="calendar-events"><div class="intel-empty">Upcoming events will appear here after JARVIS is connected.</div></div>
     </section>
-    <section class="section hud-panel"><div class="hud-panel-heading"><span>09 / CORE INTEGRITY</span><span class="hud-muted-tag">OWNER MODE</span></div>
+    <section class="section hud-panel" id="reportVaultPanel"><div class="hud-panel-heading"><span>09 / DAILY REPORT VAULT</span><span class="hud-live" id="reportVaultStatus">● PRIVATE</span></div>
+     <div class="report-vault-summary"><strong id="reportVaultCount">0 MASTER REPORTS</strong><span id="reportVaultLatest">No master workbook uploaded yet.</span></div>
+     <button class="action hud-wide-action" id="openReportVault" type="button">OPEN REPORT VAULT ↗</button>
+     <p class="local-note">Private workbook storage · immutable version history · owner access only.</p>
+    </section>
+    <section class="section hud-panel"><div class="hud-panel-heading"><span>10 / CORE INTEGRITY</span><span class="hud-muted-tag">OWNER MODE</span></div>
      <div class="lineitem"><b>Supabase session</b><em>AUTHENTICATED</em></div><div class="lineitem"><b>AI execution</b><span>DIRECTIVE CONTROL</span></div><div class="lineitem"><b>Memory policy</b><em>EXPLICIT ONLY</em></div><p class="local-note">Connection status is reported by the live service panels. Sensitive actions remain under owner control.</p>
     </section>
-    <section class="section hud-panel"><div class="hud-panel-heading"><span>10 / COMMAND CONTROLS</span><span class="hud-muted-tag">OWNER ACCESS</span></div>
+    <section class="section hud-panel"><div class="hud-panel-heading"><span>11 / COMMAND CONTROLS</span><span class="hud-muted-tag">OWNER ACCESS</span></div>
      <div class="control-status"><span class="pulse-dot"></span> COMMAND DECK LINKED</div><p class="muted">Refresh live workspace data or securely end this session.</p><button class="action hud-wide-action" id="refresh">REFRESH SYSTEM</button><button class="action hud-wide-action hud-signout" id="signOut">SIGN OUT</button>
     </section>
    </aside>
@@ -209,6 +243,26 @@ main.tactical-main{max-width:1680px;margin:auto;padding:18px 24px 24px;display:g
   <footer class="hud-footer"><span>J.A.R.V.I.S. CORE · TACTICAL ENGINEERING · OWNER CONTROL ENABLED</span><span>LIVE WORKSPACE DATA · SAFE EXECUTION MODE · BUILD 0.3</span></footer>
  </div></section>
 </div>
+
+<div class="report-vault-overlay" id="reportVaultModal" hidden>
+ <section class="report-vault-dialog" role="dialog" aria-modal="true" aria-labelledby="reportVaultTitle">
+  <div class="report-vault-top"><div><div class="eyebrow">PRIVATE STORAGE / VERSION CONTROL</div><h2 id="reportVaultTitle">DAILY REPORT VAULT</h2><p class="muted">Upload a master workbook once. Upload future copies as new versions so the previous files remain available.</p></div><button class="ai-console-close" id="reportVaultClose" type="button" aria-label="Close Report Vault">×</button></div>
+  <div class="report-vault-form">
+   <label for="reportVersionTarget">SAVE AS</label>
+   <select id="reportVersionTarget"><option value="">NEW MASTER WORKBOOK</option></select>
+   <label for="reportTitle">REPORT NAME</label>
+   <input id="reportTitle" type="text" maxlength="120" placeholder="Example: Daily Bodyshop Report">
+   <label for="reportFile">WORKBOOK FILE</label>
+   <input id="reportFile" type="file" accept=".xlsx,.xls,.csv">
+   <p class="report-vault-hint">Accepted: .xlsx, .xls, .csv · Maximum: 20 MB. Files are stored privately and are not sent to Gemini.</p>
+   <button class="action" id="reportVaultUpload" type="button">UPLOAD / SAVE NEW VERSION ↗</button>
+   <p class="report-vault-message" id="reportVaultMessage" role="status">Choose a workbook to begin.</p>
+  </div>
+  <div class="report-vault-history"><div class="hud-panel-heading"><span>MASTER REPORTS / VERSION HISTORY</span><span class="hud-muted-tag" id="reportVaultHistoryCount">0 VERSIONS</span></div><div id="reportVaultItems"><div class="intel-empty">Loading private reports…</div></div></div>
+  <p class="report-vault-footer">STAGE 1: SECURE STORAGE & VERSIONING · STAGE 2: WORKBOOK STRUCTURE & DAILY ROW UPDATES AFTER TEMPLATE REVIEW</p>
+ </section>
+</div>
+
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://rvpqigndoniqmbfvyxxa.supabase.co';
@@ -329,6 +383,123 @@ function setReactorState(state,persist=true){
 }
 function showDeck(on){$('login').classList.toggle('hidden',on);$('deck').classList.toggle('hidden',!on);$('connection').textContent=on?'● CORE CONNECTED':'● SYSTEM STANDBY'}
 function safe(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+
+let reportVaultReports=[];
+async function reportVaultRequest(action,extra={}){
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError||!session?.access_token)throw new Error('Sign in to JARVIS to access private reports.');
+ if(!currentWorkspace)throw new Error('Select a JARVIS workspace first.');
+ const response=await fetch(SUPABASE_URL+'/functions/v1/jarvis-reports',{
+  method:'POST',
+  headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},
+  body:JSON.stringify({action,workspace_id:currentWorkspace,...extra})
+ });
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok||!payload.ok)throw new Error(payload.error||'Report Vault request failed.');
+ return payload;
+}
+function reportDate(value){
+ const date=new Date(value);
+ return Number.isNaN(date.getTime())?'DATE UNKNOWN':date.toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function renderReportVault(reports){
+ reportVaultReports=Array.isArray(reports)?reports:[];
+ const count=$('reportVaultCount'),latest=$('reportVaultLatest'),historyCount=$('reportVaultHistoryCount'),items=$('reportVaultItems'),select=$('reportVersionTarget');
+ const versions=reportVaultReports.flatMap(report=>(report.versions||[]).map(version=>({...version,report_title:report.title}))).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+ if(count)count.textContent=reportVaultReports.length+' MASTER REPORT'+(reportVaultReports.length===1?'':'S');
+ if(latest)latest.textContent=versions.length?'LATEST: '+versions[0].report_title+' · V'+versions[0].version_number+' · '+reportDate(versions[0].created_at):'No master workbook uploaded yet.';
+ if(historyCount)historyCount.textContent=versions.length+' VERSION'+(versions.length===1?'':'S');
+ if(select){
+  const previous=select.value;
+  select.innerHTML='<option value="">NEW MASTER WORKBOOK</option>'+reportVaultReports.map(report=>'<option value="'+safe(report.id)+'">'+safe(report.title)+'</option>').join('');
+  select.value=reportVaultReports.some(report=>report.id===previous)?previous:'';
+  const chosen=reportVaultReports.find(report=>report.id===select.value);
+  $('reportTitle').value=chosen?chosen.title:'';
+  $('reportTitle').readOnly=Boolean(chosen);
+ }
+ if(!items)return;
+ if(!reportVaultReports.length){items.innerHTML='<div class="intel-empty">No saved reports in this workspace. Upload your master Excel workbook above.</div>';return;}
+ items.innerHTML=reportVaultReports.map(report=>{
+  const reportVersions=(report.versions||[]).sort((a,b)=>b.version_number-a.version_number);
+  return '<article class="report-vault-report"><div class="report-vault-report-title">'+safe(report.title)+'</div>'+
+   (reportVersions.length?reportVersions.map(version=>'<div class="report-vault-version"><div class="report-vault-version-copy"><strong>V'+safe(version.version_number)+'</strong> · '+safe(version.file_name)+'<br>'+safe(reportDate(version.created_at))+' · '+safe((Number(version.file_size_bytes)/1024/1024).toFixed(2))+' MB</div><button class="action secondary" type="button" data-report-version="'+safe(version.id)+'">DOWNLOAD ↧</button></div>').join(''):'<div class="intel-empty">No file versions recorded.</div>')+
+  '</article>';
+ }).join('');
+}
+async function loadReportVault(){
+ const status=$('reportVaultStatus');
+ if(status)status.textContent='● SYNCING';
+ try{
+  if(!currentWorkspace)throw new Error('Select a workspace to load its reports.');
+  const result=await reportVaultRequest('list');
+  renderReportVault(result.reports||[]);
+  if(status)status.textContent='● PRIVATE / READY';
+ }catch(error){
+  if(status)status.textContent='● VAULT OFFLINE';
+  if($('reportVaultItems'))$('reportVaultItems').innerHTML='<div class="intel-empty">'+safe(error.message)+'</div>';
+  if($('reportVaultLatest'))$('reportVaultLatest').textContent=error.message;
+ }
+}
+function closeReportVault(){
+ const modal=$('reportVaultModal');if(modal)modal.hidden=true;
+}
+$('openReportVault')?.addEventListener('click',()=>{
+ $('reportVaultModal').hidden=false;
+ $('reportVaultMessage').textContent='Choose a workbook to begin.';
+ loadReportVault();
+});
+$('reportVaultClose')?.addEventListener('click',closeReportVault);
+$('reportVaultModal')?.addEventListener('click',event=>{if(event.target===$('reportVaultModal'))closeReportVault();});
+$('reportVersionTarget')?.addEventListener('change',()=>{
+ const report=reportVaultReports.find(item=>item.id===$('reportVersionTarget').value);
+ $('reportTitle').value=report?report.title:'';
+ $('reportTitle').readOnly=Boolean(report);
+ $('reportVaultMessage').textContent=report?'The next upload will be saved as a new immutable version of this master report.':'A new master report will be created.';
+});
+$('reportVaultUpload')?.addEventListener('click',async()=>{
+ const button=$('reportVaultUpload'),message=$('reportVaultMessage'),file=$('reportFile')?.files?.[0],reportId=$('reportVersionTarget').value,title=$('reportTitle').value.trim();
+ if(!file){message.textContent='Select an Excel or CSV file first.';return;}
+ if(!currentWorkspace){message.textContent='Select a JARVIS workspace first.';return;}
+ const extension=(file.name.split('.').pop()||'').toLowerCase();
+ if(!['xlsx','xls','csv'].includes(extension)){message.textContent='Only .xlsx, .xls and .csv files are supported.';return;}
+ if(file.size<1||file.size>20*1024*1024){message.textContent='The file must be between 1 byte and 20 MB.';return;}
+ if(!reportId&&!title){message.textContent='Enter a name for the new master report.';return;}
+ const {data:{session},error:sessionError}=await supabase.auth.getSession();
+ if(sessionError||!session?.access_token){message.textContent='Sign in again to upload a private report.';return;}
+ const body=new FormData();
+ body.append('workspace_id',currentWorkspace);
+ if(reportId)body.append('report_id',reportId);
+ body.append('title',title);
+ body.append('file',file);
+ button.disabled=true;button.textContent='SAVING VERSION…';message.textContent='Uploading to the private Report Vault…';
+ try{
+  const response=await fetch(SUPABASE_URL+'/functions/v1/jarvis-reports',{
+   method:'POST',
+   headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+session.access_token},
+   body
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||'Workbook upload failed.');
+  $('reportFile').value='';
+  await loadReportVault();
+  $('reportVersionTarget').value=result.report.id;
+  $('reportTitle').value=result.report.title;
+  $('reportTitle').readOnly=true;
+  message.textContent='Saved successfully: '+result.report.title+' · VERSION '+result.version.version_number+'. Previous versions are retained.';
+ }catch(error){message.textContent=error.message;}
+ finally{button.disabled=false;button.textContent='UPLOAD / SAVE NEW VERSION ↗';}
+});
+$('reportVaultItems')?.addEventListener('click',async event=>{
+ const button=event.target.closest('[data-report-version]');if(!button)return;
+ const original=button.textContent;button.disabled=true;button.textContent='PREPARING…';
+ try{
+  const result=await reportVaultRequest('download',{version_id:button.dataset.reportVersion});
+  const link=document.createElement('a');link.href=result.url;link.target='_blank';link.rel='noopener';link.className='action secondary';link.textContent='OPEN DOWNLOAD ↗';
+  button.replaceWith(link);
+ }catch(error){button.disabled=false;button.textContent=original;$('reportVaultMessage').textContent=error.message;}
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('reportVaultModal')?.hidden)closeReportVault();});
 
 function renderDailyTimeline(){
  const today=new Date();
@@ -491,7 +662,7 @@ async function loadDeck(){
  $('approvalCount').textContent=pendingApprovalCount;
  if(currentReactorState==='idle'||currentReactorState==='approval')setReactorState(pendingApprovalCount>0?'approval':'idle');
  $('workspaces').innerHTML=spaces.map((w,i)=>'<button class="panel workspace '+(currentWorkspace===w.id?'active':'')+'" data-id="'+safe(w.id)+'"><strong>'+safe(w.name)+'</strong><span>'+safe((w.slug||'workspace').toUpperCase())+' · ACTIVE</span></button>').join('');
- document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;activeThreadId=null;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase();stopRuntimeFeed();loadChatThread().then(loadRuntimeLayer)}));
+ document.querySelectorAll('.workspace').forEach(b=>b.addEventListener('click',()=>{currentWorkspace=b.dataset.id;activeThreadId=null;document.querySelectorAll('.workspace').forEach(x=>x.classList.toggle('active',x===b));const w=spaces.find(x=>x.id===currentWorkspace);$('selectedWorkspace').textContent='FOCUS: '+(w?.name||'WORKSPACE').toUpperCase();stopRuntimeFeed();loadChatThread().then(async()=>{await loadRuntimeLayer();await loadReportVault();})}));
  const events=d.recent_activity||d.activity||[];
  $('activity').innerHTML=events.length?events.map(e=>'<div class="activity">'+safe(e.summary||e.description||e.event_type||e.action||'System activity')+' <span class="muted">'+safe(e.created_at?new Date(e.created_at).toLocaleString():'')+'</span></div>').join(''):'<span class="muted">No activity recorded yet.</span>';
  $('connection').textContent='● CORE CONNECTED';
@@ -499,6 +670,7 @@ async function loadDeck(){
  await loadChatThread();
  await loadRuntimeLayer();
  await loadCalendarPanel();
+ await loadReportVault();
 }
 
 async function loadChatThread(){
